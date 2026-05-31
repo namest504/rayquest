@@ -2,7 +2,6 @@
 #  Makefile — RayQuest build script
 #
 #  Developed on Ubuntu (headless server); the game runs on Windows as an .exe.
-#  Developed on Ubuntu (headless server); the game runs on Windows as an .exe.
 #
 #  Usage:
 #    make            # build rayquest.exe for Windows (default)

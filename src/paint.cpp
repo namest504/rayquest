@@ -54,9 +54,6 @@ void Spray(PaintSystem& paint, const Player& player, const Map& map)
         if (hit.perpDist < 0.05f) continue;
 
         // Make the wall tall (WALL_H) to widen the vertical range -> looking up/down still hits a wall surface.
-        // Make the wall tall (WALL_H) to widen the vertical range -> looking up/down still hits a wall surface.
-        // Make the wall tall (WALL_H) to widen the vertical range -> looking up/down still hits a wall surface.
-        // Make the wall tall (WALL_H) to widen the vertical range -> looking up/down still hits a wall surface.
         float fullH = WALL_H * (SCREEN_HEIGHT / hit.perpDist);
         float top = horizon - fullH / 2.0f;
         float v = (ty - top) / fullH;             // 0 (top) .. 1 (bottom)

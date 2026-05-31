@@ -2,7 +2,8 @@
 //  main.cpp — entry point + main loop
 //
 //  Game: a maze in the dark. Walls are invisible. Holding the mouse sprays
-//  Game: a maze in the dark. Walls are invisible. Holding the mouse sprays
+//        paint onto the walls, revealing their shape. Head for the green
+//        marker (the exit) and find your way out.
 // =============================================================
 
 #include "raylib.h"
@@ -108,7 +109,6 @@ int main()
         if (mapCombo && !mapComboPrev) showMinimap = !showMinimap;
         mapComboPrev = mapCombo;
 
-        // Mouse wheel: adjust spray spread (reversed — scroll up to narrow)
         // Mouse wheel: adjust spray spread (reversed — scroll up to narrow)
         float wheel = GetMouseWheelMove();
         if (wheel != 0.0f)

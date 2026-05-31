@@ -5,8 +5,9 @@
 //  paint.h — spray paint (responsibility: store and draw paint dots)
 //
 //  Spray reveals the walls in the dark. Each dot (Splat) is stored as the wall
-//  Spray reveals the walls in the dark. Each dot (Splat) is stored as the wall
-//  Spray reveals the walls in the dark. Each dot (Splat) is stored as the wall
+//  surface's world position (x,y) plus a height (z, 0=floor .. 1=ceiling), and is
+//  projected onto the screen like a sprite at render time (the z-buffer hides dots
+//  behind walls).
 // =============================================================
 
 #include "raylib.h"

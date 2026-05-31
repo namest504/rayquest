@@ -61,9 +61,9 @@ void Spray(PaintSystem& paint, const Player& player, const Map& map)
         float fullH = WALL_H * (SCREEN_HEIGHT / hit.perpDist);
         float top = horizon - fullH / 2.0f;
         float v = (ty - top) / fullH;             // 0 (top) .. 1 (bottom)
-        // Clamp instead of skip: particles stick to wall edges -> coats them densely.
-        if (v < 0.0f) v = 0.0f;
-        if (v > 1.0f) v = 1.0f;
+        // Drop particles outside the wall range. (Not clamped to the edge, so corners
+        //  don't form a dense straight line — they scatter and fade naturally.)
+        if (v < 0.0f || v > 1.0f) continue;
 
         Splat s;
         s.x = hit.hitX;

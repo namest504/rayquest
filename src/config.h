@@ -29,8 +29,8 @@ constexpr float MOUSE_SENS    = 0.0025f;// horizontal mouse look sensitivity (ra
 
 // Player movement / rotation (units: tiles/sec, radians/sec)
 constexpr float MOUSE_SENS_PITCH = 1.0f;             // horizon pixels moved per mouse pixel
-// Max vertical offset: full screen height -> look fully up = sky, down = ground (~180 deg)
-constexpr float PITCH_MAX        = SCREEN_HEIGHT;
+// Player movement / rotation (units: tiles/sec, radians/sec)
+constexpr float PITCH_MAX        = SCREEN_HEIGHT * 2.0f;
 
 // Raycasting field of view (horizontal FOV, in degrees). 66 deg is the classic Wolfenstein-style value.
 constexpr float FOV_DEG = 66.0f;

@@ -1,64 +1,38 @@
 # RayQuest
 
-C++ + Raylib로 만드는 레이캐스팅 1인칭 게임. **어둠 속 미로를 스프레이로 칠해
-길을 찾아 탈출**한다. 설계는 [DESIGN.md](DESIGN.md) 참고.
+A first-person maze game played in total darkness.
 
-## 빌드
+You wake up trapped inside a pitch-black maze. The walls are invisible — you can't
+see where you're going. Your only tool is a **spray can**: paint the walls to reveal
+their shape, follow the glowing **green marker** (the exit), and find your way out.
 
-이 프로젝트는 Ubuntu(헤드리스 서버)에서 개발하고, Windows에서 실행한다.
+## How to play
 
-```bash
-make        # Windows용 rayquest.exe 빌드 (기본)
-make linux  # 리눅스용 빌드 (로컬 컴파일 확인용)
-make clean  # 산출물 삭제
-```
+The screen starts almost completely dark, with just a crosshair in the center.
 
-Raylib는 시스템에 설치하지 않아도 된다. 미리 빌드된 라이브러리가
-`vendor/raylib-win64/`(Windows), `vendor/raylib-linux/`(Linux)에 동봉되어 있다.
+1. **Hold the mouse button** to spray. Wherever you aim, a cloud of dots sticks to the
+   nearby walls and reveals them.
+2. Look around and spray to map out the corridors, junctions, rooms, and dead ends.
+3. Somewhere in the distance a **green beacon** marks the exit. It only shows when there's
+   a clear line of sight, so weave through the maze toward it.
+4. Step onto the exit to **escape**. Your time is recorded — try to beat your best.
 
-## Windows에서 실행
+Every run is a brand-new random maze.
 
-`make`로 만든 **`rayquest.exe`**는 단일 파일(정적 링크)이다.
-Windows로 복사해 더블클릭하면 실행된다. **별도 DLL이나 파일이 필요 없다.**
+## Controls
 
-> 맵은 실행할 때마다 랜덤으로 생성되므로 외부 맵 파일이 없다.
-
-## (참고) Linux에서 실행
-
-게임은 **그래픽 창**을 띄우므로 그래픽 세션(X11/Wayland 데스크톱)이 필요하다.
-SSH/헤드리스 터미널에서는 창이 뜨지 않는다.
-
-- 데스크톱에서 직접 실행하거나
-- 원격이라면 X11 forwarding(`ssh -X`) 또는 가상 디스플레이(Xvfb)가 필요합니다.
-
-확인:
-
-```bash
-echo $DISPLAY   # 값이 있어야 함 (예: :0). 비어 있으면 그래픽 세션이 없는 것.
-```
-
-## 조작법
-
-| 키 | 동작 |
+| Input | Action |
 |---|---|
-| `W` / `S` | 전진 / 후진 |
-| `A` / `D` | 좌/우 평행이동 |
-| 마우스 좌우 / `←` `→` | 좌/우 회전 |
-| 마우스 상하 | 위/아래 시야 |
-| **마우스 클릭(누름)** | **스프레이 분사 (벽 드러내기)** |
-| `R` | 새 랜덤 미로 생성 |
-| `Ctrl`+`Shift`+`M` | (히든) 미니맵 토글 |
-| `ESC` | 종료 |
+| **Hold Left Mouse** | Spray paint (reveal walls) |
+| **Hold Right Mouse** | Erase paint |
+| **Mouse move** | Look around (left/right turn, up/down look) |
+| **Mouse wheel** | Adjust spray spread (wide ↔ narrow) |
+| `W` / `S` | Move forward / back |
+| `A` / `D` | Strafe left / right |
+| `R` | New random maze |
+| `ESC` | Quit |
 
-벽은 평소엔 보이지 않는다. **마우스를 눌러 스프레이로 벽을 칠하며** 길을 찾고,
-멀리 빛나는 **초록 표식(출구)**에 도달하면 탈출 성공. 걸린 시간이 기록된다.
+## Goal
 
-## 진행 상황
-
-- [x] Phase 1 — Hello Raylib (빈 창 + 텍스트)
-- [x] Phase 2 — 랜덤 미로 생성 + 2D 맵 그리기 (top-down)
-- [x] Phase 3 — 플레이어 이동/회전 (WASD + 화살표, 벽 충돌)
-- [x] Phase 4 — 레이캐스팅 1인칭 3D 뷰 (+ 마우스룩, 미니맵)
-- [x] Phase 5 — 시각 개선 (벽면 음영, 거리 감쇠, 천장/바닥, 미니맵)
-- [x] Phase 6 — 게임 요소: 출구 클리어 + 타이머/최고기록  *(텍스처·적은 선택)*
-- [x] 스프레이 메커닉 — 어둠 속 미로를 스프레이로 드러내며 탐험 + 출구 표식
+Reach the green exit as fast as you can. The maze is dark, so spray wisely — and
+keep an eye out for that distant green glow.

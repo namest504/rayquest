@@ -1,0 +1,17 @@
+# Build artifacts (regenerated from source, not tracked)
+/rayquest
+/rayquest.exe
+*.o
+*.obj
+
+# OS / editor temp files
+.DS_Store
+*.swp
+*~
+
+# Download caches
+*.zip
+*.tar.gz
+
+# Claude Code local settings (personal, not shared)
+.claude/settings.local.json

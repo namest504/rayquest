@@ -16,4 +16,7 @@ constexpr int TARGET_FPS = 60;
 // Window title
 constexpr const char* WINDOW_TITLE = "RayQuest";
 
+// Map file path (relative to the executable location)
+constexpr const char* MAP_PATH = "assets/maps/level1.txt";
+
 #endif // CONFIG_H

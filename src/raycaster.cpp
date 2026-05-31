@@ -80,8 +80,11 @@ void RenderView(const Player& player, const Map& map)
         int lineHeight = static_cast<int>(SCREEN_HEIGHT / perpDist);
         int drawStart = -lineHeight / 2 + horizon;
         int drawEnd   =  lineHeight / 2 + horizon;
+        // clamp to [0, SCREEN_HEIGHT]; skip slices entirely off-screen
         if (drawStart < 0) drawStart = 0;
-        if (drawEnd >= SCREEN_HEIGHT) drawEnd = SCREEN_HEIGHT - 1;
+        if (drawStart > SCREEN_HEIGHT) drawStart = SCREEN_HEIGHT;
+        if (drawEnd < 0) drawEnd = 0;
+        if (drawEnd > SCREEN_HEIGHT) drawEnd = SCREEN_HEIGHT;
 
         // wall colour: darken horizontal faces for depth; also dim with distance
         Color c = WALL_COLOR;
@@ -91,6 +94,7 @@ void RenderView(const Player& player, const Map& map)
         c.g = static_cast<unsigned char>(c.g * shade);
         c.b = static_cast<unsigned char>(c.b * shade);
 
-        DrawLine(x, drawStart, x, drawEnd, c);
+        if (drawStart < drawEnd)   // only draw if there's something visible
+            DrawLine(x, drawStart, x, drawEnd, c);
     }
 }

@@ -2,9 +2,10 @@
 //  map.cpp — random maze generation
 //
 //  1) Recursive backtracking builds a base perfect maze (every cell connected).
-//  1) Recursive backtracking builds a base perfect maze (every cell connected).
-//  1) Recursive backtracking builds a base perfect maze (every cell connected).
-//  1) Recursive backtracking builds a base perfect maze (every cell connected).
+//  2) Remove some interior walls -> loops / wide paths / pillars (less monotonous).
+//  3) Carve a few random rooms (open areas).
+//  4) Upscale the grid by MAZE_SCALE so each tile becomes a block -> roomier corridors.
+//  Steps 2-3 only remove walls, so connectivity is preserved (always solvable).
 // =============================================================
 
 #include "map.h"
@@ -13,11 +14,11 @@
 #include <algorithm>
 
 // Carve the maze starting from cell (cx, cy), depth-first.
-static void Carve(Map& map, int cx, int cy, int cols, int rows,
+static void Carve(std::vector<std::string>& grid, int cx, int cy, int cols, int rows,
                   std::vector<bool>& visited, std::mt19937& rng)
 {
     visited[cy * cols + cx] = true;
-    map.rows[2 * cy + 1][2 * cx + 1] = '.';   // open this cell into a passage
+    grid[2 * cy + 1][2 * cx + 1] = '.';   // open this cell into a passage
 
     // Try the four directions (up/down/left/right) in random order
     int dirs[4] = { 0, 1, 2, 3 };
@@ -36,8 +37,8 @@ static void Carve(Map& map, int cx, int cy, int cols, int rows,
         if (visited[ny * cols + nx]) continue;                      // already visited
 
         // Knock down the wall between the two cells
-        map.rows[2 * cy + 1 + dy[d]][2 * cx + 1 + dx[d]] = '.';
-        Carve(map, nx, ny, cols, rows, visited, rng);
+        grid[2 * cy + 1 + dy[d]][2 * cx + 1 + dx[d]] = '.';
+        Carve(grid, nx, ny, cols, rows, visited, rng);
     }
 }
 
@@ -47,22 +48,22 @@ Map GenerateMaze(int cols, int rows, unsigned int seed)
     if (cols < 1) cols = 1;
     if (rows < 1) rows = 1;
 
-    map.width  = 2 * cols + 1;
-    map.height = 2 * rows + 1;
-    map.rows.assign(map.height, std::string(map.width, '#'));   // start all walls
+    int bw = 2 * cols + 1;
+    int bh = 2 * rows + 1;
+    std::vector<std::string> base(bh, std::string(bw, '#'));   // start all walls
 
     std::mt19937 rng(seed);
 
     // 1) base perfect maze (every cell connected)
     std::vector<bool> visited(cols * rows, false);
-    Carve(map, 0, 0, cols, rows, visited, rng);
+    Carve(base, 0, 0, cols, rows, visited, rng);
 
     // 2) remove some interior walls -> loops / wide paths / pillars (walls only, so still connected)
-    for (int y = 1; y < map.height - 1; ++y)
-        for (int x = 1; x < map.width - 1; ++x)
-            if (map.rows[y][x] == '#' &&
+    for (int y = 1; y < bh - 1; ++y)
+        for (int x = 1; x < bw - 1; ++x)
+            if (base[y][x] == '#' &&
                 static_cast<int>(rng() % 100) < MAZE_EXTRA_OPEN_PCT)
-                map.rows[y][x] = '.';
+                base[y][x] = '.';
 
     // 3) carve a few random rooms (open areas)
     int roomCount = MAZE_ROOM_MIN +
@@ -71,21 +72,33 @@ Map GenerateMaze(int cols, int rows, unsigned int seed)
     {
         int rw = 2 + static_cast<int>(rng() % 4);   // width 2..5
         int rh = 2 + static_cast<int>(rng() % 3);   // height 2..4
-        int maxX = map.width  - 1 - rw; if (maxX < 1) maxX = 1;
-        int maxY = map.height - 1 - rh; if (maxY < 1) maxY = 1;
+        int maxX = bw - 1 - rw; if (maxX < 1) maxX = 1;
+        int maxY = bh - 1 - rh; if (maxY < 1) maxY = 1;
         int rx = 1 + static_cast<int>(rng() % maxX);
         int ry = 1 + static_cast<int>(rng() % maxY);
-        for (int y = ry; y < ry + rh && y < map.height - 1; ++y)
-            for (int x = rx; x < rx + rw && x < map.width - 1; ++x)
-                map.rows[y][x] = '.';
+        for (int y = ry; y < ry + rh && y < bh - 1; ++y)
+            for (int x = rx; x < rx + rw && x < bw - 1; ++x)
+                base[y][x] = '.';
     }
 
-    // Start P = first cell (0,0), exit E = far corner
-    map.playerStartX = 1;
-    map.playerStartY = 1;
-    map.exitX = 2 * (cols - 1) + 1;
-    map.exitY = 2 * (rows - 1) + 1;
+    int baseStartX = 1, baseStartY = 1;                     // start = first cell
+    int baseExitX = 2 * (cols - 1) + 1;                     // exit = far corner cell
+    int baseExitY = 2 * (rows - 1) + 1;
 
+    // 4) upscale by MAZE_SCALE: each base tile becomes a SCALE x SCALE block (roomier corridors)
+    const int S = MAZE_SCALE;
+    map.width  = bw * S;
+    map.height = bh * S;
+    map.rows.assign(map.height, std::string(map.width, '#'));
+    for (int y = 0; y < map.height; ++y)
+        for (int x = 0; x < map.width; ++x)
+            map.rows[y][x] = base[y / S][x / S];
+
+    // Start / exit placed at the center of their scaled blocks
+    map.playerStartX = baseStartX * S + S / 2;
+    map.playerStartY = baseStartY * S + S / 2;
+    map.exitX = baseExitX * S + S / 2;
+    map.exitY = baseExitY * S + S / 2;
     map.rows[map.playerStartY][map.playerStartX] = 'P';
     map.rows[map.exitY][map.exitX]               = 'E';
 

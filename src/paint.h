@@ -18,14 +18,12 @@ struct Splat
 {
     float x, y;   // world position on the wall surface
     float z;      // height (0 = floor, 1 = ceiling)
-    float r;      // radius (world units)
     Color color;
 };
 
 struct PaintSystem
 {
-    std::vector<Splat> splats;
-    int next = 0;   // next write position for the ring buffer
+    std::vector<Splat> splats;   // dots are never removed; they keep accumulating
 };
 
 // Emit one burst around the crosshair (SPRAY_PER_FRAME dots). Call every frame while held.

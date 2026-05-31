@@ -1,5 +1,9 @@
 // =============================================================
 //  paint.cpp — spray paint
+//
+//  Emits lots of small dots around the crosshair (screen center). The vertical
+//  spread is mapped against the hit wall's on-screen height so it lands where you
+//  look. Dots are never removed (they keep accumulating).
 // =============================================================
 
 #include "paint.h"
@@ -13,21 +17,15 @@ static float Rand01()
     return GetRandomValue(0, 10000) / 10000.0f;
 }
 
-// Add a dot to the ring buffer (overwrites the oldest when MAX_SPLATS is reached)
+// Add a dot (stop adding if the cap is reached, keeping existing dots)
 static void AddSplat(PaintSystem& paint, const Splat& s)
 {
-    if (static_cast<int>(paint.splats.size()) < MAX_SPLATS)
+    if (static_cast<int>(paint.splats.size()) < SPLAT_SOFT_CAP)
         paint.splats.push_back(s);
-    else
-    {
-        paint.splats[paint.next] = s;
-        paint.next = (paint.next + 1) % MAX_SPLATS;
-    }
 }
 
 void Spray(PaintSystem& paint, const Player& player, const Map& map)
 {
-    // Camera direction + plane
     float dirX = cosf(player.angle);
     float dirY = sinf(player.angle);
     float planeLen = tanf((FOV_DEG * DEG2RAD) / 2.0f);
@@ -38,32 +36,30 @@ void Spray(PaintSystem& paint, const Player& player, const Map& map)
 
     for (int i = 0; i < SPRAY_PER_FRAME; ++i)
     {
-        // random target point inside a disk around the crosshair
-        float ang = Rand01() * 2.0f * PI;
-        float rad = sqrtf(Rand01()) * SPRAY_SCREEN_RADIUS;   // sqrt -> uniform disk distribution
-        float tx = SCREEN_WIDTH / 2.0f + cosf(ang) * rad;
-        float ty = horizon + sinf(ang) * rad;
-
+        // narrow horizontal spread around the aim point -> hits walls you're looking at
+        float tx = SCREEN_WIDTH / 2.0f + (Rand01() * 2.0f - 1.0f) * SPRAY_SCREEN_RADIUS;
         if (tx < 0 || tx >= SCREEN_WIDTH) continue;
 
-        // fire the ray for that screen column to find the wall hit
         float cameraX = 2.0f * tx / SCREEN_WIDTH - 1.0f;
         RayHit hit = CastRayHit(map, player.x, player.y,
                                 dirX + planeX * cameraX,
                                 dirY + planeY * cameraX);
         if (hit.perpDist < 0.05f) continue;
 
-        // check if ty falls within that column's wall slice -> determines hit height
+        // vertical spread: centered on the aim point, clamped to half the wall's screen height
+        // so particles always land on the wall surface (even small distant walls are painted)
         float lineHeight = SCREEN_HEIGHT / hit.perpDist;
-        float top = horizon - lineHeight / 2.0f;
-        if (ty < top || ty > top + lineHeight) continue;   // missed the wall (ceiling/floor)
+        float halfV = lineHeight * 0.5f;
+        float vmax = (SPRAY_SCREEN_RADIUS < halfV) ? SPRAY_SCREEN_RADIUS : halfV;
+        float ty = horizon + (Rand01() * 2.0f - 1.0f) * vmax;
 
+        float top = horizon - lineHeight / 2.0f;
         float v = (ty - top) / lineHeight;   // 0 (top) .. 1 (bottom)
+
         Splat s;
         s.x = hit.hitX;
         s.y = hit.hitY;
-        s.z = 1.0f - v;   // 0=floor, 1=ceiling
-        s.r = SPLAT_RADIUS_MIN + Rand01() * (SPLAT_RADIUS_MAX - SPLAT_RADIUS_MIN);
+        s.z = 1.0f - v;                           // 0 = floor, 1 = ceiling
 
         // Bright blue-white (easy to see in the dark), with slight brightness variation
         unsigned char b = static_cast<unsigned char>(200 + GetRandomValue(0, 55));
@@ -100,16 +96,17 @@ void DrawPaint(const PaintSystem& paint, const Player& player, const float* zbuf
 
         float scale = SCREEN_HEIGHT / tY;
         int sy = horizon + static_cast<int>((0.5f - s.z) * scale);
-        float sr = s.r * scale;
-        if (sr < 1.0f) sr = 1.0f;
-        if (sr > 40.0f) sr = 40.0f;   // cap size to avoid huge dots when very close
 
-        DrawCircle(col, sy, sr, s.color);
+        // Small dot (1..3px depending on distance)
+        int px = static_cast<int>(scale * SPLAT_WORLD_R + 0.5f);
+        if (px < 1) px = 1;
+        if (px > SPLAT_MAX_PX) px = SPLAT_MAX_PX;
+
+        DrawRectangle(col - px / 2, sy - px / 2, px, px, s.color);
     }
 }
 
 void ClearPaint(PaintSystem& paint)
 {
     paint.splats.clear();
-    paint.next = 0;
 }

@@ -36,10 +36,10 @@ constexpr float PITCH_MAX        = SCREEN_HEIGHT;
 constexpr float FOV_DEG = 66.0f;
 
 // Spray (wall reveal) settings
-constexpr int   SPRAY_PER_FRAME     = 24;     // particles emitted per frame while held
-constexpr float SPRAY_SCREEN_RADIUS = 70.0f;  // spray spread radius around the crosshair (screen pixels)
-constexpr float SPLAT_RADIUS_MIN    = 0.02f;  // paint dot min radius (world units)
-constexpr float SPLAT_RADIUS_MAX    = 0.06f;
-constexpr int   MAX_SPLATS          = 4000;   // max paint dots (oldest replaced when exceeded)
+constexpr int   SPRAY_PER_FRAME     = 80;      // particles emitted per frame while held (lots)
+constexpr float SPRAY_SCREEN_RADIUS = 50.0f;   // spray spread around the crosshair (screen pixels)
+constexpr float SPLAT_WORLD_R       = 0.015f;  // paint dot size (world units) — about 3px on screen
+constexpr int   SPLAT_MAX_PX        = 3;       // max paint dot pixel size
+constexpr int   SPLAT_SOFT_CAP      = 200000;  // memory-safety cap (existing dots kept when reached)
 
 #endif // CONFIG_H

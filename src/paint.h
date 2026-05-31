@@ -10,6 +10,7 @@
 // =============================================================
 
 #include "raylib.h"
+#include "config.h"
 #include "map.h"
 #include "player.h"
 #include <vector>
@@ -23,7 +24,8 @@ struct Splat
 
 struct PaintSystem
 {
-    std::vector<Splat> splats;   // dots are never removed; they keep accumulating
+    std::vector<Splat> splats;            // dots are never removed; they keep accumulating
+    float spread = SPRAY_SPREAD_DEFAULT;  // spray spread radius (screen pixels) — adjusted with the mouse wheel
 };
 
 // Emit one burst around the crosshair (SPRAY_PER_FRAME dots). Call every frame while held.

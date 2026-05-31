@@ -38,11 +38,12 @@ static void DrawMinimap(const Map& map, const Player& player, int originX, int o
     DrawRectangleLines(originX, originY, tile * map.width, tile * map.height, Fade(RAYWHITE, 0.5f));
 }
 
-// Screen center (crosshair) — where the spray comes out.
-static void DrawCrosshair(const Player& player)
+// Screen center (crosshair) — where the spray comes out. The outer circle shows the spread radius.
+static void DrawCrosshair(float spread)
 {
     int cx = SCREEN_WIDTH / 2;
-    int cy = SCREEN_HEIGHT / 2 + static_cast<int>(player.pitch);
+    int cy = SCREEN_HEIGHT / 2;
+    DrawCircleLines(cx, cy, spread, Fade(RAYWHITE, 0.25f));   // spray range indicator
     DrawLine(cx - 8, cy, cx + 8, cy, Fade(RAYWHITE, 0.7f));
     DrawLine(cx, cy - 8, cx, cy + 8, Fade(RAYWHITE, 0.7f));
 }
@@ -103,6 +104,15 @@ int main()
         }
         if (IsKeyPressed(KEY_M)) showMinimap = !showMinimap;
 
+        // Mouse wheel: adjust spray spread (reversed — scroll up to narrow)
+        float wheel = GetMouseWheelMove();
+        if (wheel != 0.0f)
+        {
+            paint.spread += wheel * SPRAY_SPREAD_STEP;
+            if (paint.spread < SPRAY_SPREAD_MIN) paint.spread = SPRAY_SPREAD_MIN;
+            if (paint.spread > SPRAY_SPREAD_MAX) paint.spread = SPRAY_SPREAD_MAX;
+        }
+
         if (!game.cleared)
         {
             UpdatePlayer(player, map);
@@ -123,12 +133,12 @@ int main()
             if (showMinimap)
                 DrawMinimap(map, player, 10, 40, MINIMAP_TILE);
 
-            DrawCrosshair(player);
+            DrawCrosshair(paint.spread);
 
             // HUD
             DrawText(TextFormat("Time: %.1f s", ElapsedTime(game)),
                      SCREEN_WIDTH / 2 - 60, 10, 24, RAYWHITE);
-            DrawText("Hold Mouse: spray   WASD: move   Mouse: look   R: new   M: map",
+            DrawText("Hold Mouse: spray   Wheel: spread   WASD: move   Mouse: look   R: new   M: map",
                      10, SCREEN_HEIGHT - 24, 18, Fade(RAYWHITE, 0.8f));
             DrawFPS(SCREEN_WIDTH - 90, 10);
 

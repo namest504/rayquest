@@ -36,10 +36,13 @@ constexpr float PITCH_MAX        = SCREEN_HEIGHT;
 constexpr float FOV_DEG = 66.0f;
 
 // Spray (wall reveal) settings
-constexpr int   SPRAY_PER_FRAME     = 80;      // particles emitted per frame while held (lots)
-constexpr float SPRAY_SCREEN_RADIUS = 50.0f;   // spray spread around the crosshair (screen pixels)
-constexpr float SPLAT_WORLD_R       = 0.015f;  // paint dot size (world units) — about 3px on screen
-constexpr int   SPLAT_MAX_PX        = 3;       // max paint dot pixel size
-constexpr int   SPLAT_SOFT_CAP      = 200000;  // memory-safety cap (existing dots kept when reached)
+constexpr int   SPRAY_PER_FRAME      = 80;      // particles emitted per frame while the button is held (a lot)
+constexpr float SPRAY_SPREAD_DEFAULT = 50.0f;   // default spray spread (screen-pixel radius)
+constexpr float SPRAY_SPREAD_MIN     = 5.0f;    // minimum the wheel can shrink it to
+constexpr float SPRAY_SPREAD_MAX     = 220.0f;  // maximum the wheel can grow it to
+constexpr float SPRAY_SPREAD_STEP    = 8.0f;    // change per mouse-wheel notch
+constexpr float SPLAT_WORLD_R        = 0.015f;  // paint dot size (world units) — about 3px on screen
+constexpr int   SPLAT_MAX_PX         = 3;       // paint dot max pixel size
+constexpr int   SPLAT_SOFT_CAP       = 200000;  // memory-safety cap (existing dots kept when reached)
 
 #endif // CONFIG_H

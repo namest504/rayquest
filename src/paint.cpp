@@ -34,10 +34,18 @@ void Spray(PaintSystem& paint, const Player& player, const Map& map)
 
     int horizon = SCREEN_HEIGHT / 2 + static_cast<int>(player.pitch);
 
+    // The crosshair is fixed at screen center, independent of pitch.
+    // (Looking up moves the horizon down -> the crosshair points higher on the wall -> vertical aim is reflected.)
+    const float aimX = SCREEN_WIDTH  / 2.0f;
+    const float aimY = SCREEN_HEIGHT / 2.0f;
+
     for (int i = 0; i < SPRAY_PER_FRAME; ++i)
     {
-        // narrow horizontal spread around the aim point -> hits walls you're looking at
-        float tx = SCREEN_WIDTH / 2.0f + (Rand01() * 2.0f - 1.0f) * SPRAY_SCREEN_RADIUS;
+        // Random target point inside a disk around the crosshair (spread = wheel-controlled radius)
+        float ang = Rand01() * 2.0f * PI;
+        float rad = sqrtf(Rand01()) * paint.spread;
+        float tx = aimX + cosf(ang) * rad;
+        float ty = aimY + sinf(ang) * rad;
         if (tx < 0 || tx >= SCREEN_WIDTH) continue;
 
         float cameraX = 2.0f * tx / SCREEN_WIDTH - 1.0f;
@@ -46,15 +54,13 @@ void Spray(PaintSystem& paint, const Player& player, const Map& map)
                                 dirY + planeY * cameraX);
         if (hit.perpDist < 0.05f) continue;
 
-        // vertical spread: centered on the aim point, clamped to half the wall's screen height
-        // so particles always land on the wall surface (even small distant walls are painted)
+        // Make the wall tall (WALL_H) to widen the vertical range -> looking up/down still hits a wall surface.
+        // Make the wall tall (WALL_H) to widen the vertical range -> looking up/down still hits a wall surface.
+        // Make the wall tall (WALL_H) to widen the vertical range -> looking up/down still hits a wall surface.
         float lineHeight = SCREEN_HEIGHT / hit.perpDist;
-        float halfV = lineHeight * 0.5f;
-        float vmax = (SPRAY_SCREEN_RADIUS < halfV) ? SPRAY_SCREEN_RADIUS : halfV;
-        float ty = horizon + (Rand01() * 2.0f - 1.0f) * vmax;
-
         float top = horizon - lineHeight / 2.0f;
-        float v = (ty - top) / lineHeight;   // 0 (top) .. 1 (bottom)
+        float v = (ty - top) / lineHeight;   // 0 (top=ceiling) .. 1 (bottom=floor)
+        if (v < 0.0f || v > 1.0f) continue;   // outside wall range -> don't paint
 
         Splat s;
         s.x = hit.hitX;

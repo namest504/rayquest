@@ -1,75 +1,51 @@
 // =============================================================
 //  main.cpp — entry point + main loop
 //
-//  Phase 3: move the player with WASD, rotate with arrows, on the random maze.
-//           Wall collision. Show player dot and facing line top-down.
+//  Phase 4: render a first-person 3D view via raycasting.
+//           Mouse + WASD to move/look. Corner minimap (M toggle).
 // =============================================================
 
 #include "raylib.h"
 #include "config.h"
 #include "map.h"
 #include "player.h"
+#include "raycaster.h"
 
 #include <ctime>
 #include <cmath>
 
-// Compute the tile size and top-left offset so map and player share the same coordinate frame.
-static void GetMapLayout(const Map& map, int& tile, int& offX, int& offY)
+// Draw a small minimap in a corner (walls/exit/player/facing line).
+static void DrawMinimap(const Map& map, const Player& player, int originX, int originY, int tile)
 {
-    int tileW = SCREEN_WIDTH  / map.width;
-    int tileH = SCREEN_HEIGHT / map.height;
-    tile = (tileW < tileH) ? tileW : tileH;   // keep tiles square
-    offX = (SCREEN_WIDTH  - tile * map.width)  / 2;
-    offY = (SCREEN_HEIGHT - tile * map.height) / 2;
-}
+    // semi-transparent background
+    DrawRectangle(originX, originY, tile * map.width, tile * map.height, Fade(BLACK, 0.55f));
 
-// Draw the map top-down. (Will be reused as the minimap in Phase 5.)
-static void DrawMap2D(const Map& map)
-{
-    int tile, offX, offY;
-    GetMapLayout(map, tile, offX, offY);
-
-    // wall tiles
+    // walls
     for (int y = 0; y < map.height; ++y)
         for (int x = 0; x < static_cast<int>(map.rows[y].size()); ++x)
             if (map.rows[y][x] == '#')
-                DrawRectangle(offX + x * tile, offY + y * tile, tile, tile, RAYWHITE);
+                DrawRectangle(originX + x * tile, originY + y * tile, tile, tile, Fade(RAYWHITE, 0.85f));
 
-    // exit (E) — green tile
-    DrawRectangle(offX + map.exitX * tile, offY + map.exitY * tile, tile, tile, GREEN);
+    // exit (E)
+    DrawRectangle(originX + map.exitX * tile, originY + map.exitY * tile, tile, tile, GREEN);
 
-    // faint grid lines
-    Color gridColor = Fade(GRAY, 0.35f);
-    for (int x = 0; x <= map.width; ++x)
-        DrawLine(offX + x * tile, offY, offX + x * tile, offY + tile * map.height, gridColor);
-    for (int y = 0; y <= map.height; ++y)
-        DrawLine(offX, offY + y * tile, offX + tile * map.width, offY + y * tile, gridColor);
-}
+    // player + facing line
+    float px = originX + player.x * tile;
+    float py = originY + player.y * tile;
+    DrawLine(static_cast<int>(px), static_cast<int>(py),
+             static_cast<int>(px + cosf(player.angle) * tile * 1.6f),
+             static_cast<int>(py + sinf(player.angle) * tile * 1.6f), YELLOW);
+    DrawCircle(static_cast<int>(px), static_cast<int>(py), tile * 0.45f, RED);
 
-// Draw the player (red dot) and facing line (yellow) on the map.
-static void DrawPlayer2D(const Player& player, const Map& map)
-{
-    int tile, offX, offY;
-    GetMapLayout(map, tile, offX, offY);
-
-    float px = offX + player.x * tile;
-    float py = offY + player.y * tile;
-
-    // facing direction line
-    DrawLine(static_cast<int>(px),
-             static_cast<int>(py),
-             static_cast<int>(px + cosf(player.angle) * tile * 0.9f),
-             static_cast<int>(py + sinf(player.angle) * tile * 0.9f),
-             YELLOW);
-
-    // player dot
-    DrawCircle(static_cast<int>(px), static_cast<int>(py), tile * 0.25f, RED);
+    // border
+    DrawRectangleLines(originX, originY, tile * map.width, tile * map.height, Fade(RAYWHITE, 0.5f));
 }
 
 int main()
 {
     InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, WINDOW_TITLE);
     SetTargetFPS(TARGET_FPS);
+    DisableCursor();   // lock and hide cursor -> FPS mouse look
 
     unsigned int seed = static_cast<unsigned int>(time(nullptr));
     Map map = GenerateMaze(MAZE_COLS, MAZE_ROWS, seed);
@@ -77,26 +53,36 @@ int main()
     Player player;
     InitPlayer(player, map);
 
+    bool showMinimap = true;
+    const int MINIMAP_TILE = 8;   // minimap tile size in pixels
+
     while (!WindowShouldClose())
     {
-        // R: new maze + reset player start position
+        // input: R (new maze), M (minimap toggle)
         if (IsKeyPressed(KEY_R))
         {
             seed = seed * 1664525u + 1013904223u;
             map = GenerateMaze(MAZE_COLS, MAZE_ROWS, seed);
             InitPlayer(player, map);
         }
+        if (IsKeyPressed(KEY_M)) showMinimap = !showMinimap;
 
         UpdatePlayer(player, map);
 
         BeginDrawing();
             ClearBackground(BLACK);
 
-            DrawMap2D(map);
-            DrawPlayer2D(player, map);
+            // first-person 3D view
+            RenderView(player, map);
 
-            DrawText("Phase 3: WASD move, < > turn", 10, 10, 20, RAYWHITE);
-            DrawText("R: new maze    ESC: quit", 10, 32, 18, GRAY);
+            // minimap (top-left)
+            if (showMinimap)
+                DrawMinimap(map, player, 10, 40, MINIMAP_TILE);
+
+            // HUD
+            DrawText("Phase 4: Raycasting 3D", 10, 10, 20, RAYWHITE);
+            DrawText("WASD move  Mouse/< > turn  R new  M map  ESC quit",
+                     10, SCREEN_HEIGHT - 24, 18, RAYWHITE);
             DrawFPS(SCREEN_WIDTH - 90, 10);
         EndDrawing();
     }

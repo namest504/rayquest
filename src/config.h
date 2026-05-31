@@ -25,5 +25,9 @@ constexpr int MAZE_ROWS = 8;
 constexpr float MOVE_SPEED    = 3.0f;   // tiles moved per second
 constexpr float ROT_SPEED     = 2.5f;   // rotation per second (radians) ~143 deg (arrow keys)
 constexpr float PLAYER_RADIUS = 0.2f;   // collision radius (in tiles)
+constexpr float MOUSE_SENS    = 0.0025f; // horizontal mouse look sensitivity (radians/pixel)
+
+// Raycasting field of view (horizontal FOV, in degrees). 66 deg is the classic Wolfenstein-style value.
+constexpr float FOV_DEG = 66.0f;
 
 #endif // CONFIG_H

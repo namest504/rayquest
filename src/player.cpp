@@ -44,7 +44,8 @@ void UpdatePlayer(Player& player, const Map& map)
 {
     float dt = GetFrameTime();   // seconds since last frame — keeps speed frame-rate independent
 
-    // rotation (arrow keys)
+    // rotation: mouse horizontal movement + arrow keys
+    player.angle += GetMouseDelta().x * MOUSE_SENS;
     if (IsKeyDown(KEY_LEFT))  player.angle -= ROT_SPEED * dt;
     if (IsKeyDown(KEY_RIGHT)) player.angle += ROT_SPEED * dt;
 

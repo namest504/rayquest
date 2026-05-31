@@ -16,7 +16,9 @@ constexpr int TARGET_FPS = 60;
 // Window title
 constexpr const char* WINDOW_TITLE = "RayQuest";
 
-// Map file path (relative to the executable location)
-constexpr const char* MAP_PATH = "assets/maps/level1.txt";
+// Random maze size (in 'cells'). The actual tile grid is (2*cols+1) x (2*rows+1).
+//  e.g. 12 x 8 cells -> 25 x 17 tiles
+constexpr int MAZE_COLS = 12;
+constexpr int MAZE_ROWS = 8;
 
 #endif // CONFIG_H

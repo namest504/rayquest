@@ -2,10 +2,11 @@
 #define MAP_H
 
 // =============================================================
-//  map.h — map data (responsibility: load and hold the map only)
+//  map.h — map data (responsibility: generate and hold the maze only)
 //
-//  The map is loaded from a text file (assets/maps/level1.txt).
+//  The map is generated randomly at runtime.
 //    '#' wall / '.' empty / 'P' player start / 'E' exit
+//  Every cell of the generated maze is connected, so the exit is always reachable.
 // =============================================================
 
 #include <string>
@@ -25,8 +26,10 @@ struct Map
     bool valid = false;
 };
 
-// Load a map from file. Returns valid=false on failure.
-Map LoadMapFromFile(const char* path);
+// Generate a random maze of cols x rows 'cells'.
+// The actual tile size becomes (2*cols+1) x (2*rows+1) (a wall sits between cells).
+// The same seed always produces the same maze.
+Map GenerateMaze(int cols, int rows, unsigned int seed);
 
 // Is tile (x, y) a wall? Anything outside the map counts as a wall (you can't leave).
 bool IsWall(const Map& map, int x, int y);

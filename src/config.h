@@ -21,6 +21,11 @@ constexpr const char* WINDOW_TITLE = "RayQuest";
 constexpr int MAZE_COLS = 12;
 constexpr int MAZE_ROWS = 8;
 
+// Upscale the finished maze grid by this factor so each tile becomes a SCALE x SCALE
+constexpr int MAZE_EXTRA_OPEN_PCT = 15;  // % of interior walls to also remove — loops/wide paths/pillars
+constexpr int MAZE_ROOM_MIN       = 2;   // minimum number of rooms (open areas)
+constexpr int MAZE_ROOM_MAX       = 4;   // maximum number of rooms (open areas)
+
 // Keep the maze from feeling monotonous: add variety to the 1-wide perfect maze.
 constexpr float MOVE_SPEED    = 3.0f;   // tiles moved per second
 constexpr float ROT_SPEED     = 2.5f;   // rotation per second (radians) ~143 deg (arrow keys)
@@ -47,6 +52,5 @@ constexpr float SPRAY_SPREAD_MAX     = 220.0f;  // maximum the wheel can grow it
 constexpr float SPRAY_SPREAD_STEP    = 8.0f;    // change per mouse-wheel notch
 constexpr float SPLAT_WORLD_R        = 0.015f;  // paint dot size (world units) — about 3px on screen
 constexpr int   SPLAT_MAX_PX         = 3;       // paint dot max pixel size
-constexpr int   SPLAT_SOFT_CAP       = 200000;  // memory-safety cap (existing dots kept when reached)
 
 #endif // CONFIG_H

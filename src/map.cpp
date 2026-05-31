@@ -1,14 +1,14 @@
 // =============================================================
-//  map.cpp — random maze generation (recursive backtracking)
+//  map.cpp — random maze generation
 //
-//  How it works:
-//   - Start with everything as walls ('#').
-//   - Depth-first through the 'cell' grid; when moving to an unvisited
-//     neighbour, knock down the wall between them.
-//   - Every cell is visited once, so the maze is fully connected.
+//  1) Recursive backtracking builds a base perfect maze (every cell connected).
+//  1) Recursive backtracking builds a base perfect maze (every cell connected).
+//  1) Recursive backtracking builds a base perfect maze (every cell connected).
+//  1) Recursive backtracking builds a base perfect maze (every cell connected).
 // =============================================================
 
 #include "map.h"
+#include "config.h"
 #include <random>
 #include <algorithm>
 
@@ -52,8 +52,33 @@ Map GenerateMaze(int cols, int rows, unsigned int seed)
     map.rows.assign(map.height, std::string(map.width, '#'));   // start all walls
 
     std::mt19937 rng(seed);
+
+    // 1) base perfect maze (every cell connected)
     std::vector<bool> visited(cols * rows, false);
     Carve(map, 0, 0, cols, rows, visited, rng);
+
+    // 2) remove some interior walls -> loops / wide paths / pillars (walls only, so still connected)
+    for (int y = 1; y < map.height - 1; ++y)
+        for (int x = 1; x < map.width - 1; ++x)
+            if (map.rows[y][x] == '#' &&
+                static_cast<int>(rng() % 100) < MAZE_EXTRA_OPEN_PCT)
+                map.rows[y][x] = '.';
+
+    // 3) carve a few random rooms (open areas)
+    int roomCount = MAZE_ROOM_MIN +
+                    static_cast<int>(rng() % (MAZE_ROOM_MAX - MAZE_ROOM_MIN + 1));
+    for (int r = 0; r < roomCount; ++r)
+    {
+        int rw = 2 + static_cast<int>(rng() % 4);   // width 2..5
+        int rh = 2 + static_cast<int>(rng() % 3);   // height 2..4
+        int maxX = map.width  - 1 - rw; if (maxX < 1) maxX = 1;
+        int maxY = map.height - 1 - rh; if (maxY < 1) maxY = 1;
+        int rx = 1 + static_cast<int>(rng() % maxX);
+        int ry = 1 + static_cast<int>(rng() % maxY);
+        for (int y = ry; y < ry + rh && y < map.height - 1; ++y)
+            for (int x = rx; x < rx + rw && x < map.width - 1; ++x)
+                map.rows[y][x] = '.';
+    }
 
     // Start P = first cell (0,0), exit E = far corner
     map.playerStartX = 1;

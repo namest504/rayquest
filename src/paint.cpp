@@ -17,11 +17,10 @@ static float Rand01()
     return GetRandomValue(0, 10000) / 10000.0f;
 }
 
-// Add a dot (stop adding if the cap is reached, keeping existing dots)
+// Add a dot (no count limit — they keep accumulating)
 static void AddSplat(PaintSystem& paint, const Splat& s)
 {
-    if (static_cast<int>(paint.splats.size()) < SPLAT_SOFT_CAP)
-        paint.splats.push_back(s);
+    paint.splats.push_back(s);
 }
 
 void Spray(PaintSystem& paint, const Player& player, const Map& map)

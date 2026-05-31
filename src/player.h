@@ -14,7 +14,8 @@ struct Player
 {
     float x = 1.5f;      // tile coordinate (cell center)
     float y = 1.5f;
-    float angle = 0.0f;  // look direction (radians)
+    float angle = 0.0f;  // horizontal look direction (radians)
+    float pitch = 0.0f;  // vertical look offset (pixels). positive = looking up (fake pitch)
 };
 
 // Place the player at the center of the start cell (P) and reset facing.

@@ -12,6 +12,7 @@ void InitPlayer(Player& player, const Map& map)
     player.x = map.playerStartX + 0.5f;   // cell center
     player.y = map.playerStartY + 0.5f;
     player.angle = 0.0f;                   // facing east
+    player.pitch = 0.0f;                   // looking straight ahead (horizon centered)
 }
 
 // Can the player (radius PLAYER_RADIUS) stand at (x, y) without touching a wall?
@@ -44,10 +45,15 @@ void UpdatePlayer(Player& player, const Map& map)
 {
     float dt = GetFrameTime();   // seconds since last frame — keeps speed frame-rate independent
 
-    // rotation: mouse horizontal movement + arrow keys
+    // Horizontal rotation: mouse left/right + arrow keys
     player.angle += GetMouseDelta().x * MOUSE_SENS;
     if (IsKeyDown(KEY_LEFT))  player.angle -= ROT_SPEED * dt;
     if (IsKeyDown(KEY_RIGHT)) player.angle += ROT_SPEED * dt;
+
+    // Vertical look: mouse up = look up (horizon moves down). Clamped to a range.
+    player.pitch -= GetMouseDelta().y * MOUSE_SENS_PITCH;
+    if (player.pitch >  PITCH_MAX) player.pitch =  PITCH_MAX;
+    if (player.pitch < -PITCH_MAX) player.pitch = -PITCH_MAX;
 
     // Gather movement input (W/S forward-back, A/D strafe)
     float forward = 0.0f;

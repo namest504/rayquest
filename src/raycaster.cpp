@@ -48,9 +48,15 @@ float CastRay(const Map& map, float posX, float posY,
 
 void RenderView(const Player& player, const Map& map)
 {
-    // ceiling (top half) / floor (bottom half)
-    DrawRectangle(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT / 2, CEILING_COLOR);
-    DrawRectangle(0, SCREEN_HEIGHT / 2, SCREEN_WIDTH, SCREEN_HEIGHT / 2, FLOOR_COLOR);
+    // Horizon = screen center + vertical look (pitch). Moving up/down shifts this line.
+    int horizon = SCREEN_HEIGHT / 2 + static_cast<int>(player.pitch);
+    int hClamp = horizon;
+    if (hClamp < 0) hClamp = 0;
+    if (hClamp > SCREEN_HEIGHT) hClamp = SCREEN_HEIGHT;
+
+    // ceiling (above horizon) / floor (below horizon)
+    DrawRectangle(0, 0, SCREEN_WIDTH, hClamp, CEILING_COLOR);
+    DrawRectangle(0, hClamp, SCREEN_WIDTH, SCREEN_HEIGHT - hClamp, FLOOR_COLOR);
 
     // camera direction + plane (plane length = tan(FOV/2) -> determines FOV)
     float dirX = cosf(player.angle);
@@ -70,10 +76,10 @@ void RenderView(const Player& player, const Map& map)
         int side;
         float perpDist = CastRay(map, player.x, player.y, rayDirX, rayDirY, side);
 
-        // wall slice height inversely proportional to distance
+        // wall slice height (extends above/below the horizon in proportion to distance)
         int lineHeight = static_cast<int>(SCREEN_HEIGHT / perpDist);
-        int drawStart = -lineHeight / 2 + SCREEN_HEIGHT / 2;
-        int drawEnd   =  lineHeight / 2 + SCREEN_HEIGHT / 2;
+        int drawStart = -lineHeight / 2 + horizon;
+        int drawEnd   =  lineHeight / 2 + horizon;
         if (drawStart < 0) drawStart = 0;
         if (drawEnd >= SCREEN_HEIGHT) drawEnd = SCREEN_HEIGHT - 1;
 

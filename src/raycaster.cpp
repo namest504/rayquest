@@ -124,8 +124,8 @@ void DrawExitBeacon(const Player& player, const Map& map, const float* zbuffer)
     if (depth > zbuffer[col] + 0.05f) return;   // hidden if a wall is in front
 
     int horizon = SCREEN_HEIGHT / 2 + static_cast<int>(player.pitch);
-    float yFloor = horizon + 0.5f * scale;   // floor position
-    float yTop   = horizon + (0.5f - 0.9f) * scale;   // top of pillar (height 0.9)
+    float yFloor = horizon + 0.5f * WALL_H * scale;   // floor
+    float yTop   = horizon - 0.5f * WALL_H * scale;   // up to the top of the tall wall (long pillar)
 
     Vector2 a = { sx, yTop };
     Vector2 b = { sx, yFloor };

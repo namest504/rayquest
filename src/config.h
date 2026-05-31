@@ -35,6 +35,10 @@ constexpr float PITCH_MAX        = SCREEN_HEIGHT;
 // Raycasting field of view (horizontal FOV, in degrees). 66 deg is the classic Wolfenstein-style value.
 constexpr float FOV_DEG = 66.0f;
 
+// Wall height multiplier. Taller walls mean that looking up/down (toward ceiling/floor)
+// Wall height multiplier. Taller walls mean that looking up/down (toward ceiling/floor)
+constexpr float WALL_H = 4.0f;
+
 // Spray (wall reveal) settings
 constexpr int   SPRAY_PER_FRAME      = 80;      // particles emitted per frame while the button is held (a lot)
 constexpr float SPRAY_SPREAD_DEFAULT = 50.0f;   // default spray spread (screen-pixel radius)

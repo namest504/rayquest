@@ -57,10 +57,13 @@ void Spray(PaintSystem& paint, const Player& player, const Map& map)
         // Make the wall tall (WALL_H) to widen the vertical range -> looking up/down still hits a wall surface.
         // Make the wall tall (WALL_H) to widen the vertical range -> looking up/down still hits a wall surface.
         // Make the wall tall (WALL_H) to widen the vertical range -> looking up/down still hits a wall surface.
-        float lineHeight = SCREEN_HEIGHT / hit.perpDist;
-        float top = horizon - lineHeight / 2.0f;
-        float v = (ty - top) / lineHeight;   // 0 (top=ceiling) .. 1 (bottom=floor)
-        if (v < 0.0f || v > 1.0f) continue;   // outside wall range -> don't paint
+        // Make the wall tall (WALL_H) to widen the vertical range -> looking up/down still hits a wall surface.
+        float fullH = WALL_H * (SCREEN_HEIGHT / hit.perpDist);
+        float top = horizon - fullH / 2.0f;
+        float v = (ty - top) / fullH;             // 0 (top) .. 1 (bottom)
+        // Clamp instead of skip: particles stick to wall edges -> coats them densely.
+        if (v < 0.0f) v = 0.0f;
+        if (v > 1.0f) v = 1.0f;
 
         Splat s;
         s.x = hit.hitX;
@@ -101,7 +104,7 @@ void DrawPaint(const PaintSystem& paint, const Player& player, const float* zbuf
         if (tY > zbuffer[col] + 0.05f) continue;   // hidden behind a wall
 
         float scale = SCREEN_HEIGHT / tY;
-        int sy = horizon + static_cast<int>((0.5f - s.z) * scale);
+        int sy = horizon + static_cast<int>((0.5f - s.z) * WALL_H * scale);
 
         // Small dot (1..3px depending on distance)
         int px = static_cast<int>(scale * SPLAT_WORLD_R + 0.5f);
@@ -110,6 +113,49 @@ void DrawPaint(const PaintSystem& paint, const Player& player, const float* zbuf
 
         DrawRectangle(col - px / 2, sy - px / 2, px, px, s.color);
     }
+}
+
+void Erase(PaintSystem& paint, const Player& player, const float* zbuffer)
+{
+    float dirX = cosf(player.angle);
+    float dirY = sinf(player.angle);
+    float planeLen = tanf((FOV_DEG * DEG2RAD) / 2.0f);
+    float planeX = -dirY * planeLen;
+    float planeY =  dirX * planeLen;
+    float invDet = 1.0f / (planeX * dirY - dirX * planeY);
+    int horizon = SCREEN_HEIGHT / 2 + static_cast<int>(player.pitch);
+
+    const float cx = SCREEN_WIDTH  / 2.0f;
+    const float cy = SCREEN_HEIGHT / 2.0f;
+    const float r2 = paint.spread * paint.spread;   // eraser radius = spray spread (aim circle)
+
+    // Erase visible (not wall-occluded) dots inside the aim circle; compact the rest forward.
+    size_t w = 0;
+    for (size_t i = 0; i < paint.splats.size(); ++i)
+    {
+        const Splat& s = paint.splats[i];
+        bool erase = false;
+
+        float dx = s.x - player.x;
+        float dy = s.y - player.y;
+        float tX = invDet * (dirY * dx - dirX * dy);
+        float tY = invDet * (-planeY * dx + planeX * dy);
+        if (tY > 0.05f)
+        {
+            float sx = (SCREEN_WIDTH / 2.0f) * (1.0f + tX / tY);
+            int col = static_cast<int>(sx);
+            if (col >= 0 && col < SCREEN_WIDTH && tY <= zbuffer[col] + 0.05f)
+            {
+                float scale = SCREEN_HEIGHT / tY;
+                float sy = horizon + (0.5f - s.z) * WALL_H * scale;
+                float ex = sx - cx, ey = sy - cy;
+                if (ex * ex + ey * ey <= r2) erase = true;
+            }
+        }
+
+        if (!erase) paint.splats[w++] = s;
+    }
+    paint.splats.resize(w);
 }
 
 void ClearPaint(PaintSystem& paint)

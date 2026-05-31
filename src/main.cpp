@@ -105,10 +105,11 @@ int main()
         if (IsKeyPressed(KEY_M)) showMinimap = !showMinimap;
 
         // Mouse wheel: adjust spray spread (reversed — scroll up to narrow)
+        // Mouse wheel: adjust spray spread (reversed — scroll up to narrow)
         float wheel = GetMouseWheelMove();
         if (wheel != 0.0f)
         {
-            paint.spread += wheel * SPRAY_SPREAD_STEP;
+            paint.spread -= wheel * SPRAY_SPREAD_STEP;
             if (paint.spread < SPRAY_SPREAD_MIN) paint.spread = SPRAY_SPREAD_MIN;
             if (paint.spread > SPRAY_SPREAD_MAX) paint.spread = SPRAY_SPREAD_MAX;
         }
@@ -116,9 +117,9 @@ int main()
         if (!game.cleared)
         {
             UpdatePlayer(player, map);
-            // left mouse button held: spray
-            if (IsMouseButtonDown(MOUSE_BUTTON_LEFT))
-                Spray(paint, player, map);
+            // Left click: spray / right click: erase (remove visible dots inside the aim circle)
+            if (IsMouseButtonDown(MOUSE_BUTTON_LEFT))  Spray(paint, player, map);
+            if (IsMouseButtonDown(MOUSE_BUTTON_RIGHT)) Erase(paint, player, zbuffer);
         }
 
         UpdateGame(game, player, map);
@@ -138,7 +139,7 @@ int main()
             // HUD
             DrawText(TextFormat("Time: %.1f s", ElapsedTime(game)),
                      SCREEN_WIDTH / 2 - 60, 10, 24, RAYWHITE);
-            DrawText("Hold Mouse: spray   Wheel: spread   WASD: move   Mouse: look   R: new   M: map",
+            DrawText("LMB:spray  RMB:erase  Wheel:spread  WASD:move  Mouse:look  R:new maze  M:map",
                      10, SCREEN_HEIGHT - 24, 18, Fade(RAYWHITE, 0.8f));
             DrawFPS(SCREEN_WIDTH - 90, 10);
 

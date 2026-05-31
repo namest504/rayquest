@@ -7,9 +7,10 @@
 #include "raylib.h"
 #include <cmath>
 
-// Dark environment colour (walls are invisible; only spray reveals them — near black)
-static const Color CEILING_DARK = { 8,  8,  14, 255 };
-static const Color FLOOR_DARK   = { 14, 11,  9, 255 };
+// Total darkness: both ceiling and floor are pure black, so the horizon is invisible.
+// (Walls are revealed only by spray.)
+static const Color CEILING_DARK = { 0, 0, 0, 255 };
+static const Color FLOOR_DARK   = { 0, 0, 0, 255 };
 
 RayHit CastRayHit(const Map& map, float posX, float posY, float rayDirX, float rayDirY)
 {

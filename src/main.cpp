@@ -1,10 +1,8 @@
 // =============================================================
 //  main.cpp — entry point + main loop
 //
-//  Phase 4 + game elements:
-//   - raycasting first-person 3D view (mouse left/right=turn, up/down=look)
-//   - reaching exit (E) clears the level + timer / best time
-//   - corner minimap (M toggle)
+//  Game: a maze in the dark. Walls are invisible. Holding the mouse sprays
+//  Game: a maze in the dark. Walls are invisible. Holding the mouse sprays
 // =============================================================
 
 #include "raylib.h"
@@ -12,12 +10,13 @@
 #include "map.h"
 #include "player.h"
 #include "raycaster.h"
+#include "paint.h"
 #include "game.h"
 
 #include <ctime>
 #include <cmath>
 
-// Draw a small minimap in a corner (walls/exit/player/facing line).
+// Corner minimap (off by default, toggled by a hidden combo — a navigation aid)
 static void DrawMinimap(const Map& map, const Player& player, int originX, int originY, int tile)
 {
     DrawRectangle(originX, originY, tile * map.width, tile * map.height, Fade(BLACK, 0.55f));
@@ -39,36 +38,41 @@ static void DrawMinimap(const Map& map, const Player& player, int originX, int o
     DrawRectangleLines(originX, originY, tile * map.width, tile * map.height, Fade(RAYWHITE, 0.5f));
 }
 
-// Overlay shown at screen center when the maze is cleared.
+// Screen center (crosshair) — where the spray comes out.
+static void DrawCrosshair(const Player& player)
+{
+    int cx = SCREEN_WIDTH / 2;
+    int cy = SCREEN_HEIGHT / 2 + static_cast<int>(player.pitch);
+    DrawLine(cx - 8, cy, cx + 8, cy, Fade(RAYWHITE, 0.7f));
+    DrawLine(cx, cy - 8, cx, cy + 8, Fade(RAYWHITE, 0.7f));
+}
+
 static void DrawClearOverlay(const GameState& game)
 {
-    DrawRectangle(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, Fade(BLACK, 0.5f));
+    DrawRectangle(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, Fade(BLACK, 0.6f));
 
-    const char* title = "MAZE CLEARED!";
+    const char* title = "ESCAPED!";
     int ts = 48;
     DrawText(title, SCREEN_WIDTH / 2 - MeasureText(title, ts) / 2,
              SCREEN_HEIGHT / 2 - 70, ts, GREEN);
 
     const char* timeStr = TextFormat("Time: %.1f s", game.clearTime);
     int ms = 28;
-    DrawText(timeStr, SCREEN_WIDTH / 2 - MeasureText(timeStr, ms) / 2,
-             SCREEN_HEIGHT / 2, ms, RAYWHITE);
+    DrawText(timeStr, SCREEN_WIDTH / 2 - MeasureText(timeStr, ms) / 2, SCREEN_HEIGHT / 2, ms, RAYWHITE);
 
     const char* bestStr = TextFormat("Best: %.1f s", game.bestTime);
-    DrawText(bestStr, SCREEN_WIDTH / 2 - MeasureText(bestStr, ms) / 2,
-             SCREEN_HEIGHT / 2 + 34, ms, GOLD);
+    DrawText(bestStr, SCREEN_WIDTH / 2 - MeasureText(bestStr, ms) / 2, SCREEN_HEIGHT / 2 + 34, ms, GOLD);
 
     const char* hint = "Press R for a new maze";
     int hs = 22;
-    DrawText(hint, SCREEN_WIDTH / 2 - MeasureText(hint, hs) / 2,
-             SCREEN_HEIGHT / 2 + 80, hs, LIGHTGRAY);
+    DrawText(hint, SCREEN_WIDTH / 2 - MeasureText(hint, hs) / 2, SCREEN_HEIGHT / 2 + 80, hs, LIGHTGRAY);
 }
 
 int main()
 {
     InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, WINDOW_TITLE);
     SetTargetFPS(TARGET_FPS);
-    DisableCursor();   // lock and hide cursor -> FPS mouse look
+    DisableCursor();
 
     unsigned int seed = static_cast<unsigned int>(time(nullptr));
     Map map = GenerateMaze(MAZE_COLS, MAZE_ROWS, seed);
@@ -79,41 +83,53 @@ int main()
     GameState game;
     StartLevel(game);
 
-    bool showMinimap = true;
+    PaintSystem paint;
+
+    static float zbuffer[SCREEN_WIDTH];   // wall distance per screen column (for occlusion)
+
+    bool showMinimap = false;
     const int MINIMAP_TILE = 8;
 
     while (!WindowShouldClose())
     {
-        // R: new maze + reset player and timer
+        // R: new maze + reset all state
         if (IsKeyPressed(KEY_R))
         {
             seed = seed * 1664525u + 1013904223u;
             map = GenerateMaze(MAZE_COLS, MAZE_ROWS, seed);
             InitPlayer(player, map);
             StartLevel(game);
+            ClearPaint(paint);
         }
         if (IsKeyPressed(KEY_M)) showMinimap = !showMinimap;
 
-        // only move before clearing (freeze on clear)
         if (!game.cleared)
+        {
             UpdatePlayer(player, map);
+            // left mouse button held: spray
+            if (IsMouseButtonDown(MOUSE_BUTTON_LEFT))
+                Spray(paint, player, map);
+        }
 
         UpdateGame(game, player, map);
 
         BeginDrawing();
             ClearBackground(BLACK);
 
-            RenderView(player, map);                 // first-person 3D
+            RenderView(player, map, zbuffer);     // dark background + z-buffer
+            DrawExitBeacon(player, map, zbuffer); // green exit marker
+            DrawPaint(paint, player, zbuffer);    // walls revealed by spray
 
             if (showMinimap)
                 DrawMinimap(map, player, 10, 40, MINIMAP_TILE);
 
+            DrawCrosshair(player);
+
             // HUD
-            DrawText("Phase: Raycasting 3D + Goal", 10, 10, 20, RAYWHITE);
             DrawText(TextFormat("Time: %.1f s", ElapsedTime(game)),
                      SCREEN_WIDTH / 2 - 60, 10, 24, RAYWHITE);
-            DrawText("WASD move  Mouse look  R new  M map  ESC quit",
-                     10, SCREEN_HEIGHT - 24, 18, RAYWHITE);
+            DrawText("Hold Mouse: spray   WASD: move   Mouse: look   R: new   M: map",
+                     10, SCREEN_HEIGHT - 24, 18, Fade(RAYWHITE, 0.8f));
             DrawFPS(SCREEN_WIDTH - 90, 10);
 
             if (game.cleared)

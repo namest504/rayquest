@@ -1,0 +1,40 @@
+#ifndef PAINT_H
+#define PAINT_H
+
+// =============================================================
+//  paint.h — spray paint (responsibility: store and draw paint dots)
+//
+//  Spray reveals the walls in the dark. Each dot (Splat) is stored as the wall
+//  Spray reveals the walls in the dark. Each dot (Splat) is stored as the wall
+//  Spray reveals the walls in the dark. Each dot (Splat) is stored as the wall
+// =============================================================
+
+#include "raylib.h"
+#include "map.h"
+#include "player.h"
+#include <vector>
+
+struct Splat
+{
+    float x, y;   // world position on the wall surface
+    float z;      // height (0 = floor, 1 = ceiling)
+    float r;      // radius (world units)
+    Color color;
+};
+
+struct PaintSystem
+{
+    std::vector<Splat> splats;
+    int next = 0;   // next write position for the ring buffer
+};
+
+// Emit one burst around the crosshair (SPRAY_PER_FRAME dots). Call every frame while held.
+void Spray(PaintSystem& paint, const Player& player, const Map& map);
+
+// Draw all paint dots (dots hidden behind walls are skipped via the zbuffer).
+void DrawPaint(const PaintSystem& paint, const Player& player, const float* zbuffer);
+
+// Clear all paint (when starting a new maze).
+void ClearPaint(PaintSystem& paint);
+
+#endif // PAINT_H

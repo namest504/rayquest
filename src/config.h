@@ -35,4 +35,11 @@ constexpr float PITCH_MAX        = SCREEN_HEIGHT;
 // Raycasting field of view (horizontal FOV, in degrees). 66 deg is the classic Wolfenstein-style value.
 constexpr float FOV_DEG = 66.0f;
 
+// Spray (wall reveal) settings
+constexpr int   SPRAY_PER_FRAME     = 24;     // particles emitted per frame while held
+constexpr float SPRAY_SCREEN_RADIUS = 70.0f;  // spray spread radius around the crosshair (screen pixels)
+constexpr float SPLAT_RADIUS_MIN    = 0.02f;  // paint dot min radius (world units)
+constexpr float SPLAT_RADIUS_MAX    = 0.06f;
+constexpr int   MAX_SPLATS          = 4000;   // max paint dots (oldest replaced when exceeded)
+
 #endif // CONFIG_H

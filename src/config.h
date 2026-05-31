@@ -21,4 +21,9 @@ constexpr const char* WINDOW_TITLE = "RayQuest";
 constexpr int MAZE_COLS = 12;
 constexpr int MAZE_ROWS = 8;
 
+// Keep the maze from feeling monotonous: add variety to the 1-wide perfect maze.
+constexpr float MOVE_SPEED    = 3.0f;   // tiles moved per second
+constexpr float ROT_SPEED     = 2.5f;   // rotation per second (radians) ~143 deg (arrow keys)
+constexpr float PLAYER_RADIUS = 0.2f;   // collision radius (in tiles)
+
 #endif // CONFIG_H

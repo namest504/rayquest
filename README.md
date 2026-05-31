@@ -50,7 +50,7 @@ echo $DISPLAY   # 값이 있어야 함 (예: :0). 비어 있으면 그래픽 세
 
 - [x] Phase 1 — Hello Raylib (빈 창 + 텍스트)
 - [x] Phase 2 — 랜덤 미로 생성 + 2D 맵 그리기 (top-down)
-- [ ] Phase 3 — 플레이어 이동/회전
+- [x] Phase 3 — 플레이어 이동/회전 (WASD + 화살표, 벽 충돌)
 - [ ] Phase 4 — 레이캐스팅 3D 뷰
 - [ ] Phase 5 — 시각 개선
 - [ ] Phase 6 — 게임 요소

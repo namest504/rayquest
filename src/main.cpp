@@ -89,6 +89,7 @@ int main()
     static float zbuffer[SCREEN_WIDTH];   // wall distance per screen column (for occlusion)
 
     bool showMinimap = false;
+    bool mapComboPrev = false;   // previous-frame state of the hidden minimap combo
     const int MINIMAP_TILE = 8;
 
     while (!WindowShouldClose())
@@ -102,7 +103,10 @@ int main()
             StartLevel(game);
             ClearPaint(paint);
         }
-        if (IsKeyPressed(KEY_M)) showMinimap = !showMinimap;
+        // Hidden feature: pressing Ctrl + Shift + M together toggles the minimap
+        bool mapCombo = IsKeyDown(KEY_LEFT_CONTROL) && IsKeyDown(KEY_LEFT_SHIFT) && IsKeyDown(KEY_M);
+        if (mapCombo && !mapComboPrev) showMinimap = !showMinimap;
+        mapComboPrev = mapCombo;
 
         // Mouse wheel: adjust spray spread (reversed — scroll up to narrow)
         // Mouse wheel: adjust spray spread (reversed — scroll up to narrow)
@@ -139,7 +143,7 @@ int main()
             // HUD
             DrawText(TextFormat("Time: %.1f s", ElapsedTime(game)),
                      SCREEN_WIDTH / 2 - 60, 10, 24, RAYWHITE);
-            DrawText("LMB:spray  RMB:erase  Wheel:spread  WASD:move  Mouse:look  R:new maze  M:map",
+            DrawText("LMB:spray  RMB:erase  Wheel:spread  WASD:move  Mouse:look  R:new maze",
                      10, SCREEN_HEIGHT - 24, 18, Fade(RAYWHITE, 0.8f));
             DrawFPS(SCREEN_WIDTH - 90, 10);
 

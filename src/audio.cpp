@@ -139,20 +139,6 @@ short NextSample(MusicEngine& m)
         scrub = m.lpErase * m.eraseLevel * rub;
     }
 
-    // --- Exit beacon heartbeat (rate + level rise with proximity) -------
-    double heart = 0.0;
-    if (m.exitProximity > 0.01f)
-    {
-        const double beatRate = 0.9 + 1.5 * m.exitProximity;   // 0.9 .. 2.4 Hz
-        m.heartPhase += beatRate / SAMPLE_RATE;
-        if (m.heartPhase >= 1.0) m.heartPhase -= 1.0;
-        const double t1 = m.heartPhase;          // "lub" at the cycle start
-        const double t2 = m.heartPhase - 0.17;   // "dub" shortly after
-        if (t1 >= 0.0 && t1 < 0.18) heart += std::sin(2.0 * PI * 48.0 * t1) * std::exp(-28.0 * t1);
-        if (t2 >= 0.0 && t2 < 0.18) heart += std::sin(2.0 * PI * 48.0 * t2) * std::exp(-28.0 * t2) * 0.7;
-        heart *= m.exitProximity * 0.6;
-    }
-
     // --- Sparse environmental drips / creaks (scheduled here) -----------
     if (n >= m.nextAmbient)
     {
@@ -173,13 +159,13 @@ short NextSample(MusicEngine& m)
 
         switch (vc.kind)
         {
-            case SFX_STEP:   // dull dress-shoe step: a mid "thunk" + low body + leather tap
+            case SFX_STEP:   // each footstep is a soft low "lub-dub" heartbeat
             {
-                if (vt > 0.20) { vc.active = false; break; }
-                double knock = std::sin(2.0 * PI * 150.0 * vt) * std::exp(-26.0 * vt);  // hard sole
-                double body  = std::sin(2.0 * PI * 72.0  * vt) * std::exp(-18.0 * vt);  // weight
-                double tap   = noise * std::exp(-180.0 * vt) * 0.15;                    // contact
-                oneShots += (knock * 0.55 + body * 0.45 + tap) * 0.8;
+                if (vt > 0.34) { vc.active = false; break; }
+                double lub = std::sin(2.0 * PI * 50.0 * vt) * std::exp(-26.0 * vt);
+                double td  = vt - 0.15;                                  // "dub" follows the "lub"
+                double dub = (td >= 0.0) ? std::sin(2.0 * PI * 50.0 * td) * std::exp(-30.0 * td) * 0.7 : 0.0;
+                oneShots += (lub + dub) * 0.6;
                 break;
             }
             case SFX_BUMP:   // wood meeting stone: a woody knock + a gritty stone crack
@@ -247,7 +233,7 @@ short NextSample(MusicEngine& m)
                         ? static_cast<double>(n) / (SAMPLE_RATE * 2) : 1.0;
 
     double music = (drone * 0.26 + pad * 0.10 * breath + bell) * fadeIn;
-    double sfx   = hiss * 0.32 + scrub * 0.32 + heart + oneShots + jingle;
+    double sfx   = hiss * 0.32 + scrub * 0.32 + oneShots + jingle;
     double out   = music * m.volume + sfx * m.sfxVolume;
 
     if (out >  1.0) out =  1.0;

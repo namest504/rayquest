@@ -8,9 +8,8 @@
 //   - an uneasy, slightly scary ambient bed (deep detuned pedal + dissonant
 //     Phrygian pad + sparse dissonant bell pings) with occasional drips/creaks,
 //   - a spray-can hiss and a duller eraser scrub that fade in/out while held,
-//   - a heartbeat that quickens and swells as the exit gets near (exitProximity),
-//   - one-shot effects: heavy footsteps, wall bumps, wheel ticks, UI clicks,
-//     and the level-clear jingle.
+//   - one-shot effects: heartbeat footsteps, wall bumps, wheel ticks, UI
+//     clicks, and the level-clear jingle.
 //
 //  Music loudness follows Settings::musicVolume; every effect follows
 //  Settings::sfxVolume, so the two can be balanced independently.
@@ -40,14 +39,12 @@ struct MusicEngine
     float  sfxVolume     = 0.20f;   // 0.0 .. 1.0 — Settings::sfxVolume (all effects)
     bool   sprayOn       = false;   // set true by the game while the spray button is held
     bool   eraseOn       = false;   // set true while the erase button is held
-    float  exitProximity = 0.0f;    // 0 (far / no line of sight) .. 1 (right on top of the exit)
 
     // --- Synth state (kept across buffers so oscillators stay phase-continuous) ---
     unsigned long long sampleIndex = 0;
     double dronePhase[2] = { 0.0, 0.0 };   // deep detuned pedal tone
     double padPhase[3]   = { 0.0, 0.0, 0.0 };
     double bellPhase     = 0.0;
-    double heartPhase    = 0.0;            // 0..1 heartbeat cycle position
 
     // Bell retrigger bookkeeping
     unsigned long long bellStart = 0;
@@ -80,7 +77,7 @@ struct MusicEngine
 void InitMusic(MusicEngine& m);
 
 // Feed any drained stream buffers with freshly generated audio. Call every frame.
-// Reads m.volume / m.sfxVolume / m.sprayOn / m.exitProximity live.
+// Reads m.volume / m.sfxVolume / m.sprayOn / m.eraseOn live.
 void UpdateMusic(MusicEngine& m);
 
 // Stop the stream and close the audio device.

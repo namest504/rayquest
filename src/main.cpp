@@ -497,23 +497,6 @@ int main()
         prevX = player.x;
         prevY = player.y;
 
-        // Exit beacon heartbeat: louder/faster as the exit nears and comes into view.
-        if (!showSettings && !game.cleared)
-        {
-            float exCx = map.exitX + 0.5f, exCy = map.exitY + 0.5f;
-            float ddx = exCx - player.x, ddy = exCy - player.y;
-            float dist = sqrtf(ddx * ddx + ddy * ddy);
-            float df = (9.0f - dist) / 8.0f;          // 0 at >=9 tiles .. 1 at <=1 tile
-            if (df < 0.0f) df = 0.0f;
-            if (df > 1.0f) df = 1.0f;
-            int   side;
-            float inv      = 1.0f / (dist > 0.001f ? dist : 0.001f);
-            float wallDist = CastRay(map, player.x, player.y, ddx * inv, ddy * inv, side);
-            bool  los      = wallDist >= dist - 0.3f;  // clear line of sight to the exit?
-            music.exitProximity = df * (los ? 1.0f : 0.4f);
-        }
-        else music.exitProximity = 0.0f;
-
         UpdateGame(game, player, map);
 
         // Rising edge of "cleared" -> play the escape jingle once.

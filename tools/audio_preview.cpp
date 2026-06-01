@@ -109,55 +109,44 @@ int main(int argc, char** argv)
         WriteWav(dir + "/05_wallbump.wav", Render(m, 2.4, [&](int i, MusicEngine& e){ if (s.due(i)) TriggerBump(e); }));
     }
 
-    // 06 — exit heartbeat, proximity ramping far -> right on top of the exit.
-    {
-        MusicEngine m; m.volume = 0.0f; m.sfxVolume = 1.0f; m.nextAmbient = (unsigned long long)SR * 1000;
-        const double dur = 9.0;
-        WriteWav(dir + "/06_heartbeat.wav", Render(m, dur, [&](int i, MusicEngine& e){
-            e.exitProximity = 0.25f + 0.75f * (static_cast<float>(i) / Sec(dur));
-        }));
-    }
-
-    // 07 — mouse-wheel ticks.
+    // 06 — mouse-wheel ticks.
     {
         MusicEngine m; m.volume = 0.0f; m.sfxVolume = 1.0f; m.nextAmbient = (unsigned long long)SR * 1000;
         Schedule s{ { 0.15, 0.45, 0.75, 1.05, 1.35 } };
-        WriteWav(dir + "/07_wheel_tick.wav", Render(m, 1.8, [&](int i, MusicEngine& e){ if (s.due(i)) TriggerTick(e); }));
+        WriteWav(dir + "/06_wheel_tick.wav", Render(m, 1.8, [&](int i, MusicEngine& e){ if (s.due(i)) TriggerTick(e); }));
     }
 
-    // 08 — UI click.
+    // 07 — UI click.
     {
         MusicEngine m; m.volume = 0.0f; m.sfxVolume = 1.0f; m.nextAmbient = (unsigned long long)SR * 1000;
         Schedule s{ { 0.15, 0.6, 1.05 } };
-        WriteWav(dir + "/08_ui_click.wav", Render(m, 1.5, [&](int i, MusicEngine& e){ if (s.due(i)) TriggerClick(e); }));
+        WriteWav(dir + "/07_ui_click.wav", Render(m, 1.5, [&](int i, MusicEngine& e){ if (s.due(i)) TriggerClick(e); }));
     }
 
-    // 09 — environmental drips / creaks (let the natural scheduler fire them).
+    // 08 — environmental drips / creaks (let the natural scheduler fire them).
     {
         MusicEngine m; m.volume = 0.0f; m.sfxVolume = 1.0f; m.nextAmbient = (unsigned long long)SR * 1;
-        WriteWav(dir + "/09_ambient.wav", Render(m, 26.0, [](int, MusicEngine&){}));
+        WriteWav(dir + "/08_ambient.wav", Render(m, 26.0, [](int, MusicEngine&){}));
     }
 
-    // 10 — level-clear jingle.
+    // 09 — level-clear jingle.
     {
         MusicEngine m; m.volume = 0.0f; m.sfxVolume = 1.0f; m.nextAmbient = (unsigned long long)SR * 1000;
         Schedule s{ { 0.1 } };
-        WriteWav(dir + "/10_clear_jingle.wav", Render(m, 1.6, [&](int i, MusicEngine& e){ if (s.due(i)) TriggerClear(e); }));
+        WriteWav(dir + "/09_clear_jingle.wav", Render(m, 1.6, [&](int i, MusicEngine& e){ if (s.due(i)) TriggerClear(e); }));
     }
 
-    // 11 — everything together: music + walking, a spray, an approaching exit, then escape.
+    // 10 — everything together: music + walking heartbeat, a spray, then escape.
     {
         MusicEngine m; m.volume = 0.5f; m.sfxVolume = 0.8f; m.nextAmbient = (unsigned long long)SR * 3;
         Schedule steps{ { 0.5, 1.1, 1.7, 2.3, 2.9, 7.5, 8.1, 8.7, 9.3 } };
         Schedule clear{ { 13.5 } };
         const double dur = 15.0;
-        WriteWav(dir + "/11_demo_mix.wav", Render(m, dur, [&](int i, MusicEngine& e){
+        WriteWav(dir + "/10_demo_mix.wav", Render(m, dur, [&](int i, MusicEngine& e){
             double t = static_cast<double>(i) / SR;
             if (steps.due(i)) TriggerFootstep(e);
             if (clear.due(i)) TriggerClear(e);
             e.sprayOn = (t > 4.0 && t < 6.0);                 // a spray burst mid-way
-            e.exitProximity = (t > 6.5) ? static_cast<float>((t - 6.5) / 6.0) : 0.0f;  // closing in
-            if (e.exitProximity > 1.0f) e.exitProximity = 1.0f;
         }));
     }
 

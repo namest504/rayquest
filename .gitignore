@@ -1,8 +1,12 @@
 # Build artifacts (regenerated from source, not tracked)
 /rayquest
 /rayquest.exe
+/audio_preview
 *.o
 *.obj
+
+# Generated sound previews (regenerate with `make audio-preview`)
+/audio-preview/
 
 # OS / editor temp files
 .DS_Store

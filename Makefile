@@ -44,8 +44,27 @@ $(LIN_BIN): $(SRC)
 run-linux: linux
 	./$(LIN_BIN)
 
+# ---------- Audio preview (offline render of every sound) ----------
+#  Bounces each game sound to audio-preview/*.wav using the same synthesis as
+#  the game (no window / audio device). Converts to .mp3 if ffmpeg is installed.
+PREVIEW_BIN := audio_preview
+PREVIEW_DIR := audio-preview
+
+audio-preview:
+	$(LIN_CXX) $(COMMON) $(LIN_INC) tools/audio_preview.cpp src/audio.cpp -o $(PREVIEW_BIN) $(LIN_LIBS)
+	@mkdir -p $(PREVIEW_DIR)
+	./$(PREVIEW_BIN) $(PREVIEW_DIR)
+	@if command -v ffmpeg >/dev/null 2>&1; then \
+	  echo "Converting to .mp3 with ffmpeg..."; \
+	  for w in $(PREVIEW_DIR)/*.wav; do ffmpeg -y -loglevel error -i "$$w" "$${w%.wav}.mp3" && rm -f "$$w"; done; \
+	  echo "MP3s written to $(PREVIEW_DIR)/"; \
+	else \
+	  echo "ffmpeg not found — left .wav files in $(PREVIEW_DIR)/ (play those, or install ffmpeg to get .mp3)"; \
+	fi
+
 clean:
-	rm -f $(WIN_BIN) $(LIN_BIN) src/*.o
+	rm -f $(WIN_BIN) $(LIN_BIN) $(PREVIEW_BIN) src/*.o
+	rm -rf $(PREVIEW_DIR)
 
 .DEFAULT_GOAL := windows
-.PHONY: windows linux run-linux clean
+.PHONY: windows linux run-linux audio-preview clean

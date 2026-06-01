@@ -16,13 +16,9 @@
 
 SRC := $(wildcard src/*.cpp)
 
-# Common compile options
 COMMON := -std=c++17 -Wall -Wextra -Isrc
 
 # ---------- Windows (.exe, default target) ----------
-# x86_64-w64-mingw32-g++ : cross-compiler that builds a Windows executable on Linux
-# -static* : statically include the mingw runtime -> no extra DLLs needed on the target PC (single exe)
-# Link libraries: raylib + Windows system libs (OpenGL/GDI/WinMM)
 WIN_CXX  := x86_64-w64-mingw32-g++
 WIN_BIN  := rayquest.exe
 WIN_INC  := -Ivendor/raylib-win64/include
@@ -38,7 +34,6 @@ $(WIN_BIN): $(SRC)
 LIN_CXX  := g++
 LIN_BIN  := rayquest
 LIN_INC  := -Ivendor/raylib-linux/include
-# -Wl,-rpath,$ORIGIN : find the vendored .so via a path relative to the executable
 LIN_LIBS := -Lvendor/raylib-linux/lib -Wl,-rpath,'$$ORIGIN/vendor/raylib-linux/lib' -lraylib -lm
 
 linux: $(LIN_BIN)
@@ -52,6 +47,5 @@ run-linux: linux
 clean:
 	rm -f $(WIN_BIN) $(LIN_BIN) src/*.o
 
-# Make 'windows' the default target
 .DEFAULT_GOAL := windows
 .PHONY: windows linux run-linux clean

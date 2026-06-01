@@ -33,8 +33,8 @@ struct MusicEngine
 {
     AudioStream stream;
     bool   ready         = false;
-    float  volume        = 0.60f;   // 0.0 .. 1.0 — Settings::musicVolume (music only)
-    float  sfxVolume     = 0.70f;   // 0.0 .. 1.0 — Settings::sfxVolume (all effects)
+    float  volume        = 0.20f;   // 0.0 .. 1.0 — Settings::musicVolume (music only)
+    float  sfxVolume     = 0.20f;   // 0.0 .. 1.0 — Settings::sfxVolume (all effects)
     bool   sprayOn       = false;   // set true by the game while the spray button is held
     bool   eraseOn       = false;   // set true while the erase button is held
     float  exitProximity = 0.0f;    // 0 (far / no line of sight) .. 1 (right on top of the exit)

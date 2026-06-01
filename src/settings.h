@@ -41,8 +41,8 @@ struct Settings {
     int        resIdx      = 0;                  // index into RESOLUTION_PRESETS (windowed)
     bool       fullscreen  = false;
     Difficulty difficulty  = Difficulty::Normal;
-    float      musicVolume = 0.60f;              // 0.0 .. 1.0 (background music)   — shown as 0..100
-    float      sfxVolume   = 0.70f;              // 0.0 .. 1.0 (all sound effects)  — shown as 0..100
+    float      musicVolume = 0.20f;              // 0.0 .. 1.0 (background music)   — shown as 0..100
+    float      sfxVolume   = 0.20f;              // 0.0 .. 1.0 (all sound effects)  — shown as 0..100
 };
 
 #endif // SETTINGS_H

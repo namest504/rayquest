@@ -18,6 +18,9 @@
 
 #include "raylib.h"
 
+// Synthesis sample rate (Hz). Exposed so the offline preview tool matches the game.
+constexpr int AUDIO_SAMPLE_RATE = 44100;
+
 // One-shot effect voices.
 enum SfxKind { SFX_STEP = 0, SFX_BUMP, SFX_TICK, SFX_CLICK, SFX_DRIP, SFX_CREAK };
 
@@ -89,5 +92,9 @@ void TriggerBump(MusicEngine& m);
 void TriggerTick(MusicEngine& m);    // mouse-wheel spread notch
 void TriggerClick(MusicEngine& m);   // settings UI click
 void TriggerClear(MusicEngine& m);
+
+// Offline rendering: produce one mono 16-bit sample and advance state.
+// Lets tools/audio_preview.cpp bounce the sounds to files without an audio device.
+short AudioRenderSample(MusicEngine& m);
 
 #endif // AUDIO_H

@@ -19,7 +19,7 @@
 
 namespace {
 
-constexpr int SAMPLE_RATE   = 44100;
+constexpr int SAMPLE_RATE   = AUDIO_SAMPLE_RATE;
 constexpr int BUFFER_FRAMES = 1024;   // frames generated per stream sub-buffer
 
 constexpr int STEP_SAMPLES = SAMPLE_RATE / 2;   // 0.5 s per step
@@ -168,23 +168,28 @@ short NextSample(MusicEngine& m)
     {
         SfxVoice& vc = m.voices[v];
         if (!vc.active) continue;
+        if (vc.start > n) continue;   // scheduled this very sample (start = n+1); audible next sample
         const double vt = static_cast<double>(n - vc.start) / SAMPLE_RATE;
 
         switch (vc.kind)
         {
-            case SFX_STEP:   // heavy boot: low body with a downward pitch sweep + soft impact
+            case SFX_STEP:   // dull dress-shoe step: a mid "thunk" + low body + leather tap
             {
-                if (vt > 0.30) { vc.active = false; break; }
-                double ph  = 2.0 * PI * (45.0 * vt + (55.0 / 30.0) * (1.0 - std::exp(-30.0 * vt)));
-                double env = std::exp(-13.0 * vt);
-                oneShots += (std::sin(ph) * 0.9 + noise * std::exp(-90.0 * vt) * 0.25) * env * 0.85;
+                if (vt > 0.20) { vc.active = false; break; }
+                double knock = std::sin(2.0 * PI * 150.0 * vt) * std::exp(-26.0 * vt);  // hard sole
+                double body  = std::sin(2.0 * PI * 72.0  * vt) * std::exp(-18.0 * vt);  // weight
+                double tap   = noise * std::exp(-180.0 * vt) * 0.15;                    // contact
+                oneShots += (knock * 0.55 + body * 0.45 + tap) * 0.8;
                 break;
             }
-            case SFX_BUMP:   // dull knock against an unseen wall
+            case SFX_BUMP:   // wood meeting stone: a woody knock + a gritty stone crack
             {
-                if (vt > 0.28) { vc.active = false; break; }
-                oneShots += (std::sin(2.0 * PI * 64.0 * vt) * 0.7 + noise * std::exp(-60.0 * vt) * 0.3)
-                          * std::exp(-15.0 * vt) * 0.8;
+                if (vt > 0.26) { vc.active = false; break; }
+                double wood  = (std::sin(2.0 * PI * 210.0 * vt)
+                              + 0.50 * std::sin(2.0 * PI * 315.0 * vt)
+                              + 0.25 * std::sin(2.0 * PI * 470.0 * vt)) * std::exp(-24.0 * vt);
+                double stone = noise * std::exp(-70.0 * vt);   // sharp gritty crack
+                oneShots += (wood * 0.40 + stone * 0.60) * 0.85;
                 break;
             }
             case SFX_TICK:   // tiny wheel notch
@@ -303,4 +308,9 @@ void TriggerClear(MusicEngine& m)
     m.jingleOn    = true;
     m.jingleStart = m.sampleIndex;
     m.jingleIdx   = -1;
+}
+
+short AudioRenderSample(MusicEngine& m)
+{
+    return NextSample(m);   // same synth as the live game, no audio device needed
 }

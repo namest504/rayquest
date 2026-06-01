@@ -25,7 +25,7 @@ static bool CanStand(const Map& map, float x, float y)
         && !IsWall(map, static_cast<int>(x), static_cast<int>(y + r));
 }
 
-void MovePlayer(Player& player, const Map& map, float forward, float strafe)
+bool MovePlayer(Player& player, const Map& map, float forward, float strafe)
 {
     float dirX = cosf(player.angle);
     float dirY = sinf(player.angle);
@@ -37,11 +37,17 @@ void MovePlayer(Player& player, const Map& map, float forward, float strafe)
     float dy = dirY * forward + perpY * strafe;
 
     // Check the x and y axes separately so the player slides along walls instead of sticking.
-    if (CanStand(map, player.x + dx, player.y)) player.x += dx;
-    if (CanStand(map, player.x, player.y + dy)) player.y += dy;
+    float movedX = 0.0f, movedY = 0.0f;
+    if (CanStand(map, player.x + dx, player.y)) { player.x += dx; movedX = dx; }
+    if (CanStand(map, player.x, player.y + dy)) { player.y += dy; movedY = dy; }
+
+    // Bumped head-on if we wanted to move but barely got anywhere (not just sliding).
+    float want  = sqrtf(dx * dx + dy * dy);
+    float moved = sqrtf(movedX * movedX + movedY * movedY);
+    return want > 0.0001f && moved < want * 0.35f;
 }
 
-void UpdatePlayer(Player& player, const Map& map)
+bool UpdatePlayer(Player& player, const Map& map)
 {
     float dt = GetFrameTime();   // seconds since last frame — keeps speed frame-rate independent
 
@@ -68,6 +74,7 @@ void UpdatePlayer(Player& player, const Map& map)
     if (len > 0.0001f)
     {
         float step = MOVE_SPEED * dt;
-        MovePlayer(player, map, (forward / len) * step, (strafe / len) * step);
+        return MovePlayer(player, map, (forward / len) * step, (strafe / len) * step);
     }
+    return false;
 }

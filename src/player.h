@@ -23,9 +23,11 @@ void InitPlayer(Player& player, const Map& map);
 
 // Apply forward/back (forward) and left/right strafe with wall-collision checks.
 // Distance unit is 'tiles'. Does not depend on raylib, so it is unit-testable on its own.
-void MovePlayer(Player& player, const Map& map, float forward, float strafe);
+// Returns true when the player pushed into a wall head-on (barely moved despite intent).
+bool MovePlayer(Player& player, const Map& map, float forward, float strafe);
 
 // Read input (WASD/arrows) each frame and update the player. (uses raylib input)
-void UpdatePlayer(Player& player, const Map& map);
+// Returns true if the player bumped into a wall this frame.
+bool UpdatePlayer(Player& player, const Map& map);
 
 #endif // PLAYER_H

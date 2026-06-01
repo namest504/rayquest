@@ -23,7 +23,7 @@ WIN_CXX  := x86_64-w64-mingw32-g++
 WIN_BIN  := rayquest.exe
 WIN_INC  := -Ivendor/raylib-win64/include
 WIN_LIBS := -Lvendor/raylib-win64/lib -lraylib -lopengl32 -lgdi32 -lwinmm
-WIN_LINK := -static -static-libgcc -static-libstdc++
+WIN_LINK := -static -static-libgcc -static-libstdc++ -mwindows
 
 windows: $(WIN_BIN)
 

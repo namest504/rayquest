@@ -9,7 +9,7 @@
 // =============================================================
 
 #include "map.h"
-#include "config.h"
+#include "config.h"   // for MAZE_SCALE
 #include <random>
 #include <algorithm>
 
@@ -42,11 +42,11 @@ static void Carve(std::vector<std::string>& grid, int cx, int cy, int cols, int 
     }
 }
 
-Map GenerateMaze(int cols, int rows, unsigned int seed)
+Map GenerateMaze(const MazeConfig& cfg, unsigned int seed)
 {
     Map map;
-    if (cols < 1) cols = 1;
-    if (rows < 1) rows = 1;
+    int cols = cfg.cols < 1 ? 1 : cfg.cols;
+    int rows = cfg.rows < 1 ? 1 : cfg.rows;
 
     int bw = 2 * cols + 1;
     int bh = 2 * rows + 1;
@@ -62,12 +62,12 @@ Map GenerateMaze(int cols, int rows, unsigned int seed)
     for (int y = 1; y < bh - 1; ++y)
         for (int x = 1; x < bw - 1; ++x)
             if (base[y][x] == '#' &&
-                static_cast<int>(rng() % 100) < MAZE_EXTRA_OPEN_PCT)
+                static_cast<int>(rng() % 100) < cfg.extraOpenPct)
                 base[y][x] = '.';
 
     // 3) carve a few random rooms (open areas)
-    int roomCount = MAZE_ROOM_MIN +
-                    static_cast<int>(rng() % (MAZE_ROOM_MAX - MAZE_ROOM_MIN + 1));
+    int roomSpan = cfg.roomMax - cfg.roomMin;
+    int roomCount = cfg.roomMin + (roomSpan > 0 ? static_cast<int>(rng() % (roomSpan + 1)) : 0);
     for (int r = 0; r < roomCount; ++r)
     {
         int rw = 2 + static_cast<int>(rng() % 4);   // width 2..5

@@ -50,10 +50,10 @@ void UpdatePlayer(Player& player, const Map& map)
     if (IsKeyDown(KEY_LEFT))  player.angle -= ROT_SPEED * dt;
     if (IsKeyDown(KEY_RIGHT)) player.angle += ROT_SPEED * dt;
 
-    // Vertical look: mouse up = look up (horizon moves down). Clamped to a range.
+    float pitchMax = GetScreenHeight() * 2.0f;
     player.pitch -= GetMouseDelta().y * MOUSE_SENS_PITCH;
-    if (player.pitch >  PITCH_MAX) player.pitch =  PITCH_MAX;
-    if (player.pitch < -PITCH_MAX) player.pitch = -PITCH_MAX;
+    if (player.pitch >  pitchMax) player.pitch =  pitchMax;
+    if (player.pitch < -pitchMax) player.pitch = -pitchMax;
 
     // Gather movement input (W/S forward-back, A/D strafe)
     float forward = 0.0f;

@@ -31,30 +31,28 @@ void Spray(PaintSystem& paint, const Player& player, const Map& map)
     float planeX = -dirY * planeLen;
     float planeY =  dirX * planeLen;
 
-    int horizon = SCREEN_HEIGHT / 2 + static_cast<int>(player.pitch);
+    int sw = GetScreenWidth();
+    int sh = GetScreenHeight();
+    int horizon = sh / 2 + static_cast<int>(player.pitch);
 
-    // The crosshair is fixed at screen center, independent of pitch.
-    // (Looking up moves the horizon down -> the crosshair points higher on the wall -> vertical aim is reflected.)
-    const float aimX = SCREEN_WIDTH  / 2.0f;
-    const float aimY = SCREEN_HEIGHT / 2.0f;
+    const float aimX = sw / 2.0f;
+    const float aimY = sh / 2.0f;
 
     for (int i = 0; i < SPRAY_PER_FRAME; ++i)
     {
-        // Random target point inside a disk around the crosshair (spread = wheel-controlled radius)
         float ang = Rand01() * 2.0f * PI;
         float rad = sqrtf(Rand01()) * paint.spread;
         float tx = aimX + cosf(ang) * rad;
         float ty = aimY + sinf(ang) * rad;
-        if (tx < 0 || tx >= SCREEN_WIDTH) continue;
+        if (tx < 0 || tx >= sw) continue;
 
-        float cameraX = 2.0f * tx / SCREEN_WIDTH - 1.0f;
+        float cameraX = 2.0f * tx / sw - 1.0f;
         RayHit hit = CastRayHit(map, player.x, player.y,
                                 dirX + planeX * cameraX,
                                 dirY + planeY * cameraX);
         if (hit.perpDist < 0.05f) continue;
 
-        // Make the wall tall (WALL_H) to widen the vertical range -> looking up/down still hits a wall surface.
-        float fullH = WALL_H * (SCREEN_HEIGHT / hit.perpDist);
+        float fullH = WALL_H * (sh / hit.perpDist);
         float top = horizon - fullH / 2.0f;
         float v = (ty - top) / fullH;             // 0 (top) .. 1 (bottom)
         // Drop particles outside the wall range. (Not clamped to the edge, so corners
@@ -83,7 +81,9 @@ void DrawPaint(const PaintSystem& paint, const Player& player, const float* zbuf
     float planeY =  dirX * planeLen;
     float invDet = 1.0f / (planeX * dirY - dirX * planeY);
 
-    int horizon = SCREEN_HEIGHT / 2 + static_cast<int>(player.pitch);
+    int sw = GetScreenWidth();
+    int sh = GetScreenHeight();
+    int horizon = sh / 2 + static_cast<int>(player.pitch);
 
     for (const Splat& s : paint.splats)
     {
@@ -91,15 +91,15 @@ void DrawPaint(const PaintSystem& paint, const Player& player, const float* zbuf
         float dy = s.y - player.y;
 
         float tX = invDet * (dirY * dx - dirX * dy);
-        float tY = invDet * (-planeY * dx + planeX * dy);   // depth
+        float tY = invDet * (-planeY * dx + planeX * dy);
         if (tY <= 0.05f) continue;
 
-        float sx = (SCREEN_WIDTH / 2.0f) * (1.0f + tX / tY);
+        float sx = (sw / 2.0f) * (1.0f + tX / tY);
         int col = static_cast<int>(sx);
-        if (col < 0 || col >= SCREEN_WIDTH) continue;
-        if (tY > zbuffer[col] + 0.05f) continue;   // hidden behind a wall
+        if (col < 0 || col >= sw) continue;
+        if (tY > zbuffer[col] + 0.05f) continue;
 
-        float scale = SCREEN_HEIGHT / tY;
+        float scale = sh / tY;
         int sy = horizon + static_cast<int>((0.5f - s.z) * WALL_H * scale);
 
         // Small dot (1..3px depending on distance)
@@ -119,13 +119,14 @@ void Erase(PaintSystem& paint, const Player& player, const float* zbuffer)
     float planeX = -dirY * planeLen;
     float planeY =  dirX * planeLen;
     float invDet = 1.0f / (planeX * dirY - dirX * planeY);
-    int horizon = SCREEN_HEIGHT / 2 + static_cast<int>(player.pitch);
+    int sw2 = GetScreenWidth();
+    int sh2 = GetScreenHeight();
+    int horizon = sh2 / 2 + static_cast<int>(player.pitch);
 
-    const float cx = SCREEN_WIDTH  / 2.0f;
-    const float cy = SCREEN_HEIGHT / 2.0f;
-    const float r2 = paint.spread * paint.spread;   // eraser radius = spray spread (aim circle)
+    const float cx = sw2 / 2.0f;
+    const float cy = sh2 / 2.0f;
+    const float r2 = paint.spread * paint.spread;
 
-    // Erase visible (not wall-occluded) dots inside the aim circle; compact the rest forward.
     size_t w = 0;
     for (size_t i = 0; i < paint.splats.size(); ++i)
     {
@@ -138,11 +139,11 @@ void Erase(PaintSystem& paint, const Player& player, const float* zbuffer)
         float tY = invDet * (-planeY * dx + planeX * dy);
         if (tY > 0.05f)
         {
-            float sx = (SCREEN_WIDTH / 2.0f) * (1.0f + tX / tY);
+            float sx = (sw2 / 2.0f) * (1.0f + tX / tY);
             int col = static_cast<int>(sx);
-            if (col >= 0 && col < SCREEN_WIDTH && tY <= zbuffer[col] + 0.05f)
+            if (col >= 0 && col < sw2 && tY <= zbuffer[col] + 0.05f)
             {
-                float scale = SCREEN_HEIGHT / tY;
+                float scale = sh2 / tY;
                 float sy = horizon + (0.5f - s.z) * WALL_H * scale;
                 float ex = sx - cx, ey = sy - cy;
                 if (ex * ex + ey * ey <= r2) erase = true;

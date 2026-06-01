@@ -59,27 +59,24 @@ float CastRay(const Map& map, float posX, float posY, float rayDirX, float rayDi
 
 void RenderView(const Player& player, const Map& map, float* zbuffer)
 {
-    // Horizon = screen center + vertical look (pitch)
-    int horizon = SCREEN_HEIGHT / 2 + static_cast<int>(player.pitch);
-    int hClamp = horizon;
-    if (hClamp < 0) hClamp = 0;
-    if (hClamp > SCREEN_HEIGHT) hClamp = SCREEN_HEIGHT;
+    int sw = GetScreenWidth();
+    int sh = GetScreenHeight();
 
-    // Dark ceiling/floor (walls are not drawn)
-    DrawRectangle(0, 0, SCREEN_WIDTH, hClamp, CEILING_DARK);
-    DrawRectangle(0, hClamp, SCREEN_WIDTH, SCREEN_HEIGHT - hClamp, FLOOR_DARK);
+    int horizon = sh / 2 + static_cast<int>(player.pitch);
+    int hClamp  = horizon < 0 ? 0 : (horizon > sh ? sh : horizon);
 
-    // Camera direction + plane
+    DrawRectangle(0, 0, sw, hClamp,      CEILING_DARK);
+    DrawRectangle(0, hClamp, sw, sh - hClamp, FLOOR_DARK);
+
     float dirX = cosf(player.angle);
     float dirY = sinf(player.angle);
     float planeLen = tanf((FOV_DEG * DEG2RAD) / 2.0f);
     float planeX = -dirY * planeLen;
     float planeY =  dirX * planeLen;
 
-    // Record only the wall distance per screen column into the z-buffer (walls aren't drawn)
-    for (int x = 0; x < SCREEN_WIDTH; ++x)
+    for (int x = 0; x < sw; ++x)
     {
-        float cameraX = 2.0f * x / SCREEN_WIDTH - 1.0f;
+        float cameraX = 2.0f * x / sw - 1.0f;
         int side;
         zbuffer[x] = CastRay(map, player.x, player.y,
                              dirX + planeX * cameraX,
@@ -101,13 +98,15 @@ bool ProjectPoint(const Player& player, float wx, float wy,
 
     float invDet = 1.0f / (planeX * dirY - dirX * planeY);
     float tX = invDet * (dirY * dx - dirX * dy);
-    float tY = invDet * (-planeY * dx + planeX * dy);   // camera depth
+    float tY = invDet * (-planeY * dx + planeX * dy);
 
-    if (tY <= 0.05f) return false;   // behind / too close
+    if (tY <= 0.05f) return false;
 
-    screenX = (SCREEN_WIDTH / 2.0f) * (1.0f + tX / tY);
+    int sw = GetScreenWidth();
+    int sh = GetScreenHeight();
+    screenX = (sw / 2.0f) * (1.0f + tX / tY);
     depth   = tY;
-    scale   = SCREEN_HEIGHT / tY;
+    scale   = sh / tY;
     return true;
 }
 
@@ -120,10 +119,10 @@ void DrawExitBeacon(const Player& player, const Map& map, const float* zbuffer)
     if (!ProjectPoint(player, ex, ey, sx, depth, scale)) return;
 
     int col = static_cast<int>(sx);
-    if (col < 0 || col >= SCREEN_WIDTH) return;
-    if (depth > zbuffer[col] + 0.05f) return;   // hidden if a wall is in front
+    if (col < 0 || col >= GetScreenWidth()) return;
+    if (depth > zbuffer[col] + 0.05f) return;
 
-    int horizon = SCREEN_HEIGHT / 2 + static_cast<int>(player.pitch);
+    int horizon = GetScreenHeight() / 2 + static_cast<int>(player.pitch);
     float yFloor = horizon + 0.5f * WALL_H * scale;   // floor
     float yTop   = horizon - 0.5f * WALL_H * scale;   // up to the top of the tall wall (long pillar)
 

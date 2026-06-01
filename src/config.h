@@ -37,9 +37,8 @@ constexpr float PLAYER_RADIUS = 0.2f;   // collision radius (in tiles)
 constexpr float MOUSE_SENS    = 0.0025f;// horizontal mouse look sensitivity (radians/pixel)
 
 // Vertical look (fake pitch): how far the horizon is pushed up/down, in pixels
-constexpr float MOUSE_SENS_PITCH = 1.0f;             // horizon pixels moved per mouse pixel
-// Max vertical offset: twice the screen height -> look fully down at the floor and up at the sky (wide 180 deg)
-constexpr float PITCH_MAX        = SCREEN_HEIGHT * 2.0f;
+constexpr float MOUSE_SENS_PITCH = 1.0f;   // horizon pixels moved per mouse pixel
+// PITCH_MAX is computed at runtime as GetScreenHeight() * 2.0f (see player.cpp)
 
 // Raycasting field of view (horizontal FOV, in degrees). 66 deg is the classic Wolfenstein-style value.
 constexpr float FOV_DEG = 66.0f;

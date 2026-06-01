@@ -30,7 +30,20 @@ Every run is a brand-new random maze.
 | `W` / `S` | Move forward / back |
 | `A` / `D` | Strafe left / right |
 | `R` | New random maze |
+| `Tab` | Open / close settings |
 | `ESC` | Quit |
+
+## Settings
+
+Press `Tab` to open the settings overlay:
+
+- **Resolution** — switch the window between 960×540, 1280×720, and 1920×1080.
+- **Display** — toggle between windowed and fullscreen.
+- **Difficulty** — choose the maze size and complexity. Takes effect on the next maze
+  (`R`):
+  - **Easy** — a small, open layout with wide rooms and lots of loops.
+  - **Normal** — a balanced maze.
+  - **Hard** — a large, tight, twisty maze with few shortcuts.
 
 ## Goal
 
